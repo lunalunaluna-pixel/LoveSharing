@@ -1,0 +1,13 @@
+*{touch-action:none;user-select:none;-webkit-user-select:none;box-sizing:border-box}
+body{background:#040811;color:white;display:grid;place-items:center;margin:0;height:100vh;height:100dvh;overflow:hidden}
+canvas{width:min(100vw,177.4vh);width:min(100vw,177.4dvh);display:block}
+button,#joy{background:#0c1922dc;border:1px solid #79bfb891;border-radius:7px;color:#c5fff2;padding:6px 9px;font:600 clamp(11px,1.35vw,16px) sans-serif}
+nav{position:fixed;right:1%;top:1%;display:flex;gap:4px}
+#joy,#run,#use{position:fixed;bottom:6%;border-radius:50%;width:clamp(52px,9vw,108px);aspect-ratio:1;padding:0;background:#315a6266;backdrop-filter:none}
+#joy{left:1%;width:clamp(70px,11vw,130px)}
+i{position:absolute;inset:30%;border-radius:50%;background:#b7fff580}
+#run,#use{right:1%}#use{bottom:36%;background:#50303a99;color:#ffe4ce;border-color:#e5b38e}
+button:active{background:#426966}
+body:not(.play) :is(#joy,#run,#use,#pause),.shock nav{display:none}
+#error{position:absolute}
+@media(orientation:portrait){canvas{margin-top:-12vh}#joy,#run{bottom:12%;width:22vw}#use{bottom:12%;right:26%;width:19vw}}
