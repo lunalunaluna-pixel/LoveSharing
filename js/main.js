@@ -1,7 +1,10 @@
 let keys={},ux=0,uy=0,sprint=false,finger=null,ox,oy
 const by=id=>document.getElementById(id),joyPad=by('joy'),stick=joyPad.firstElementChild,useBtn=by('use')
 function release(){keys={};ux=uy=0;sprint=false;finger=null;stick.style.transform=''}
-function pauseGame(){if(mode==='play'){release();mode='pause'}else if(mode==='pause')mode='play'}
+function backToTitle(){
+ release();closeCamera();hidden=false;mode='title';bell.pause();bell.currentTime=0
+}
+function pauseGame(){if(mode==='play'){closeCamera();release();mode='pause'}else if(mode==='pause')mode='play'}
 function proceed(){
  if(!ready||mode==='shock'||mode==='play')return
  beginAudio()
@@ -21,7 +24,11 @@ window.onkeydown=a=>{
  let k=a.key.length===1?a.key.toLowerCase():a.key
  keys[k]=true
  if(a.repeat)return
- if(k==='Escape')pauseGame()
+ if(k==='Escape'){
+ if(mode==='play'&&camera>=0)closeCamera()
+ else if(['select','win','lost','timeout'].includes(mode))backToTitle()
+ else pauseGame()
+ }
  if(k==='Enter')proceed()
  if(mode==='select'&&/^[1-5]$/.test(k)){beginAudio();reset(+k-1)}
  if(k==='e'||k===' ')action()
@@ -37,10 +44,11 @@ for(let el of [c,joyPad]){
  if(mode!=='play'){
  if(!ready||mode==='shock'||el!==c)return
  if(mode==='select'){
+ if(x>=26&&x<=216&&y>=27&&y<=81){backToTitle();return}
  let n=Math.floor((y-105)/83)
  if(n>=0&&n<5&&x>95&&x<1005){beginAudio();reset(n)}
  }else if(mode==='title'){if(x>410&&x<690&&y>448&&y<502)proceed()}
- else if(x>407&&x<693){if(y>374&&y<428)proceed();if(y>450&&y<504)mode='select'}
+ else if(x>407&&x<693){if(y>374&&y<428)proceed();if(y>450&&y<504)mode='select';if(y>=526&&y<=580)backToTitle()}
  return
  }
  finger=a.pointerId;el.setPointerCapture(finger)

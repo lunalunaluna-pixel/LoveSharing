@@ -1,4 +1,7 @@
 const W=19,H=11,N=W*H, names={F:'兌換',K:'店員卡',S:'送電',H:'躲藏',M:'微波爐',T:'移架',V:'監視器',L:'電梯',X:'出口',D:'鐵門',G:'貨架'}
+let camera=-1,hideReady=0
+function closeCamera(){camera=-1;viewUntil=0}
+function leaveLocker(){hidden=false;hideReady=clock+3}
 let coins=0,boost=0,served=false
 let mode='title',level=0,grid,p,e,bag,card,power,hidden,clock,energy,deadline,delay,notice,until,oven,cool,nextCut,foot,beat,view,viewUntil
 const center=k=>({x:k%W+.5,y:Math.floor(k%N/W)+.5,z:Math.floor(k/N)})
@@ -24,7 +27,7 @@ function recordWin(){
 function reset(n){
  if(!Number.isInteger(n)||n<0||n>=levels.length||n>cleared){tone(140,.15);return}
 
- coins=boost=0;served=false;level=n;grid=levels[n].rows.join('').split('')
+ closeCamera();hideReady=0;coins=boost=0;served=false;level=n;grid=levels[n].rows.join('').split('')
  p=center(grid.indexOf('P'));e={...center(grid.indexOf('R')),angle:Math.PI/2,state:'巡邏',dest:null,leg:null,focus:0,search:0,rest:1}
  bag=[];card=power=n===0;hidden=false;clock=foot=beat=cool=viewUntil=until=0;energy=1;deadline=Infinity;delay=oven=0;nextCut=Infinity;mode='play';release();ring();if(n===4)say('廣播「歡迎蒞臨雪玲祭。」',3)
 }
@@ -41,11 +44,13 @@ function near(types,r=1.15){
 }
 function action(){
  if(mode!='play')return
- if(hidden){hidden=false;say('離開藏身處');return}
+ if(camera>=0){closeCamera();return}
+ if(hidden){leaveLocker();say('離開藏身處');return}
  const k=near('SHMTVLF'),v=grid[k]
  if(v==='H'){
+ if(clock<hideReady)return say('先喘口氣，稍後才能再躲',.8)
  if(sees()){say('波波正看著妳，先繞到貨架後面');return}
- hidden=true;e.hideEnd=clock+6;say('最多躲藏 6 秒 · 再按一次離開')
+ hidden=true;e.hideEnd=clock+(level>=3?2:3);until=0
  }else if(v==='S'){
  power=true;nextCut=level===2?clock+22:Infinity;hear(k,6);say('已送電 · 冷藏櫃解鎖');ring()
  }else if(v==='F'){
@@ -66,7 +71,7 @@ function action(){
  grid[a]='.';grid[b]='G';hear(k,10);say('貨架已移動')
  }else if(v==='L'){
  hear(k,8);Object.assign(p,center((k+N)%(2*N)));ring();say('抵達 '+(p.z+1)+'F')
- }else if(v==='V'){viewUntil=clock+4;say('監視器連線 · 另一樓層')}
+ }else if(v==='V'){camera=k;viewUntil=clock+3;until=0}
  else say('靠近設施再互動')
 }
 function take(){
@@ -85,13 +90,14 @@ function take(){
 }
 function update(d){
  clock+=d
- if(hidden&&clock>=e.hideEnd){hidden=false;hear(cell(p),5);say('小桃忍不住喘了口氣！')}
+ if(hidden&&clock>=e.hideEnd){leaveLocker();hear(cell(p),5);say('小桃忍不住喘了口氣！')}
  
  if(oven&&clock>=oven){oven=0;ring();hear(view,23)}
  if(clock>=nextCut&&![cell(p),cell(e),e.leg].some(k=>grid[k]==='D')){
  power=false;nextCut=Infinity;say('停電 · 鐵門關閉');tone(164,.6,.05,38)
  }
  let x=ux+Number(!!(keys.d||keys.ArrowRight))-Number(!!(keys.a||keys.ArrowLeft)),y=uy+Number(!!(keys.s||keys.ArrowDown))-Number(!!(keys.w||keys.ArrowUp)),l=Math.hypot(x,y)
+ if(camera>=0&&(l>0||clock>=viewUntil||near('V')!==camera))closeCamera()
  let fast=l&&!hidden&&(keys.Shift||sprint)&&energy>0
  energy=Math.max(0,Math.min(1,energy+d*(fast?-(.30+.035*level):keys.Shift||sprint?0:.115)))
  if(l&&!hidden){

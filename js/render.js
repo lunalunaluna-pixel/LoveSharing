@@ -42,7 +42,7 @@ function menu(){
  for(let i=0;i<3;i++){
  let x=436+i*114;packageIcon(i,x,363,37);label(goodsNames[i],x,402,17,'#fff0cf')
  }
- label('五夜逃生    /    V0.5.3',550,432,19)
+ label('五夜逃生    /    V0.5.4',550,432,19)
  button(410,448,280,'選擇夜班')
  label('被捕會突然出現貼臉特寫與音效',550,544,21,'#ffb5b7')
  label('固定開啟  ·  無連續閃光',550,577,17,'#c5b8bd')
@@ -50,32 +50,32 @@ function menu(){
  }
  g.drawImage(art[7],0,500,1536,866,0,0,1100,620);box(0,0,1100,620,'#020712df')
  if(mode==='select'){
- label('選擇夜班',550,78,36)
+ button(26,27,190,'返回標題',false);label('選擇夜班',550,78,36)
  levels.forEach((l,i)=>{
  let y=105+i*83
  if(i>cleared){
  panel(96,y,908,73,'#131c28ed');label('0'+(i+1),143,y+46,24,'#788697')
  g.beginPath();g.arc(207,y+33,9,Math.PI,Math.PI*2);g.strokeStyle='#d7b67a';g.lineWidth=3;g.stroke()
  panel(194,y+32,26,19,'#d7b67a',4);oval(207,y+41,2,4,'#332717')
- label('通過第'+['一','二','三','四'][i-1]+'夜後解鎖',344,y+45,21,'#a8b1ba')
+ label('尚未解鎖',300,y+45,20,'#a8b1ba')
  return
  }
  panel(96,y,908,73,'#172836ed');box(96,y+6,4,61,l.color)
  label('0'+(i+1),143,y+46,24,l.color)
  g.save();g.textAlign='left';g.font='bold 23px sans-serif';g.fillStyle='#fff';g.fillText(l.name,195,y+30)
- g.font='18px sans-serif';g.fillStyle='#b4cbd7';g.fillText(l.tip,195,y+58,695);g.restore()
+ g.font='18px sans-serif';g.fillStyle='#b4cbd7';g.fillText(['便利商店','大型門市','地下倉庫','百貨公司  ·  1F / 2F','聖誕廣場'][i],195,y+58,695);g.restore()
  label(i<cleared?'已通關':'挑戰',946,y+44,19,l.color)
  })
- label(savedOK?'拖曳移動  ·  按住奔跑  ·  靠近設施按互動':'無法儲存進度，離開本頁後會重置',550,552,21)
- label('方向鍵 / WASD     Shift 奔跑     E 互動     Esc 暫停',550,588,18,'#abc6c7');return
+ if(!savedOK||cleared===0)label(savedOK?'拖曳移動  ·  按住奔跑  ·  靠近設施按互動':'無法儲存進度，離開本頁後會重置',550,552,21)
+ if(!cleared)label('方向鍵 / WASD     Shift 奔跑     E 互動     Esc 暫停',550,588,18,'#abc6c7');else label('已通關   '+cleared+' / 5',550,583,21,'#abc6c7');return
  }
  let win=mode==='win',paused=mode==='pause'
  label('NIGHT   0'+(level+1)+'    /    '+levels[level].name,550,125,23,levels[level].color)
  label(paused?'暫停':win?(level===4?'天亮了':'平安下班'):mode==='timeout'?'大門已上鎖':'她找到妳了',550,238,62)
- label(paused?levels[level].tip:win?'玻璃門關上了。袋子裡傳來鈴聲。':mode==='timeout'?'最後一件商品拿到後，妳有 32 秒。':caughtLines[level],550,307,22,'#ffc7c6')
+ label(paused?'返回標題會結束本局，已通關的進度會保留。':win?'玻璃門關上了。袋子裡傳來鈴聲。':mode==='timeout'?'最後一件商品拿到後，妳有 32 秒。':caughtLines[level],550,307,22,'#ffc7c6')
  if(win)label(!savedOK?'進度只保留至關閉本頁':cleared===5?'五夜全數通關':'已解鎖至第 '+(cleared+1)+' 夜',550,349,18,'#abe4d3')
  button(407,374,286,paused?'繼續':win?(level===4?'回到首頁':'下一夜'):'重新挑戰')
- button(407,450,286,'選擇夜班',false)
+ button(407,450,286,'選擇夜班',false);button(407,526,286,'返回標題',false)
 }
 function ramp(x,y,u,v,...colors){
  let a=g.createLinearGradient(x,y,u,v)
@@ -127,7 +127,24 @@ function tree(i,j){
  }
  glow(22,-3,17,'#ffc662');label('★',22,2,14,'#ffe9ae')
 }
-function device(v){
+function device(v,z){
+ if(v==='L'){
+ panel(0,-3,44,47,'#19122d',4)
+ panel(2,-2,40,44,ramp(2,0,42,0,'#896037','#ffe3a1','#b28752'),3)
+ panel(5,-1,34,14,'#201827',2)
+ label(z?'▼ 1F':'▲ 2F',22,11,12,'#ffde86')
+ box(5,14,32,26,'#171227')
+ for(let x of [6,23])box(x,15,15,24,ramp(x,0,x+15,0,'#786790','#ded2ef','#766d89'))
+ box(38,21,3,10,'#392738');oval(39.5,24,1.4,1.4,'#fff4a8')
+ box(3,40,38,2,'#ffe9ac');return
+ }
+ if(v==='H'){
+ panel(5,0,34,43,'#071a29',3);panel(7,2,30,38,ramp(7,0,37,0,'#397784','#295467','#1c4457'),2)
+ box(8,2,28,2,'#97dae2')
+ for(let y of [7,10,13])box(13,y,18,1.6,'#071b2c')
+ box(30,17,3,8,'#bfebf2');panel(3,26,38,17,'#071c2b',3);label('躲藏',22,40,15,'#a2eaff');return
+ }
+
  let tint=v==='H'?'#8ee8fa':v==='K'?'#ffdb79':'#c7bdf7'
  if(v==='X'){
  let f=bag.length===3&&clock>=delay?'#7effba':'#ff7d78'
@@ -140,9 +157,7 @@ function device(v){
  }
  panel(2,0,40,41,'#080d16',4);panel(4,1,36,36,ramp(0,1,0,38,'#7c8e9d','#384857','#172435'),3)
  box(6,2,32,2,tint);box(7,6,30,20,'#0c1927')
- if(v==='H'||v==='L'){
- for(let x of [8,23]){box(x,6,13,23,'#425f72');for(let y=8;y<14;y+=2)box(x+2,y,9,1,'#102532');box(x+2,18,2,6,tint)}
- }else if(v==='M'||v==='V'){
+ if(v==='M'||v==='V'){
  box(9,9,21,13,v==='M'?'#673932':'#225858');box(32,9,3,3,'#ff8972');line(11,20,19,10,'#fffcdf55',3);box(13,19,13,1,tint)
  }else if(v==='S'){g.fillStyle=power?'#82ffab':'#ffbc53';g.fill(new Path2D('M22 7 L29 7 23 14 29 14 17 25 20 17 15 17Z'))}
  else for(let y=8;y<26;y+=4)box(8,y,28,2,'#798792')
@@ -204,7 +219,7 @@ function board(z){
  }else if('ABC'.includes(v)){
  glow(22,21,38,'#b3ecff95');packageIcon('ABC'.indexOf(v),22,21+Math.sin(clock*3)*2,35)
  if(v==='B'&&!card||v==='C'&&!power){box(27,24,17,19,'#642834');label('鎖',35,39,14)}
- }else if(names[v])device(v)
+ }else if(names[v])device(v,z)
  g.restore()
  }
  if(e.z===z){
@@ -259,7 +274,7 @@ function draw(){
  label(card?'卡 ✓':'無卡',568,37,18)
  label(power?'供電'+(isFinite(nextCut)?' '+Math.max(0,Math.ceil(nextCut-clock))+'s':''):'斷電',659,37,18,power?'#aeebd3':'#f99')
  g.save();g.translate(132,64);board(p.z);g.restore()
- if(viewUntil>clock){panel(333,97,434,266,'#060916');g.save();g.translate(341,113);g.scale(.5,.5);board(1-p.z);g.restore()}
+ if(camera>=0&&viewUntil>clock){panel(333,76,434,288,'#060916');label('監視器  ·  '+(2-p.z)+'F     '+Math.ceil(viewUntil-clock)+' 秒',550,101,18,'#9bf4dd');g.save();g.translate(341,113);g.scale(.5,.5);board(1-p.z);g.restore()}
  box(160,574,147,9,'#263b4c');box(160,574,147*energy,9,'#a9e6cf')
  if(level===1||level===3){
  panel(8,110,116,123,'#182332')
@@ -272,8 +287,11 @@ function draw(){
  label('廣播「二樓的小桃，您的雪淋霜好了！」',550,95,20,'#ffd9ec')
  }
  if(level===4){label('雪玲祭',66,147,24,'#ffb3ce');label('愛・Sharing',66,179,16)}
- let hint=clock<until?notice:bag.length===3?(clock<delay?'開門中 '+Math.ceil(delay-clock)+' 秒':'往 1F 出口'):hidden?'躲藏剩 '+Math.ceil(e.hideEnd-clock)+' 秒 · 互動離開':level?'躲藏限 6 秒 · 奔跑會引來波波':'避開紅色視野 · 奔跑會發出聲音'
+ let hint=clock<until?notice:bag.length===3?(clock<delay?'開門中 '+Math.ceil(delay-clock)+' 秒':'往 1F 出口'):hidden?'躲藏剩 '+Math.ceil(e.hideEnd-clock)+' 秒 · 互動離開':level?'躲藏限 3 秒 · 奔跑會引來波波':'避開紅色視野 · 奔跑會發出聲音'
+ if(camera>=0)hint='移動或再按互動即可退出監視器'
+ else if(hidden)hint='躲藏剩 '+Math.max(0,e.hideEnd-clock).toFixed(1)+' 秒 · 互動離開'
+ else if(clock>=until&&bag.length<3&&level>=3)hint=level===3?(p.z?'百貨公司 · 二樓':'百貨公司 · 一樓'):'聖誕廣場'
  label(hint,570,587,21,'#f1e4d7')
  if(isFinite(deadline))label(Math.ceil(deadline-clock)+' s',864,589,27,'#ff8799')
- useBtn.textContent=hidden?'離開':names[grid[near('SHMTVLF')]]||'互動'
+ useBtn.textContent=camera>=0?'退出':hidden?'離開':names[grid[near('SHMTVLF')]]||'互動'
 }
