@@ -29,7 +29,7 @@ function action(){
  const k=near('SHMTVLF'),v=grid[k]
  if(v==='H'){
  if(sees()){say('波波正看著妳，先繞到貨架後面');return}
- hidden=true;say('已躲藏 · 再按一次離開')
+ hidden=true;e.hideEnd=clock+6;say('最多躲藏 6 秒 · 再按一次離開')
  }else if(v==='S'){
  power=true;nextCut=level===2?clock+22:Infinity;hear(k,6);say('已送電 · 冷藏櫃解鎖');ring()
  }else if(v==='F'){
@@ -62,27 +62,29 @@ function take(){
  }
  if(v==='B'&&!card)return say('菸櫃上鎖 · 先找店員卡',.6)
  if(v==='C'&&!power)return say('冷藏櫃上鎖 · 先送電',.6)
- grid[k]='.';hear(k,4);tone(740,.42)
+ grid[k]='.';hear(k,7+level);tone(740,.42)
  if(v==='K'){card=true;say('取得店員卡');return}
  bag.push('ABC'.indexOf(v));say('取得 '+['杜蕾斯','七星香菸','台灣啤酒'][bag.at(-1)])
- if(bag.length===3){delay=clock+[0,3,5,6,8][level];ring();if(level===4){deadline=clock+32;hear(grid.indexOf('X'),40)}say(level===4?'廣播「小桃，妳為什麼不願意分享呢？」':'三件已齊 · 回到一樓出口',3)}
+ if(bag.length===3){delay=clock+[0,3,5,6,8][level];ring();if(level>=1&&e.z===0)hear(grid.indexOf("X"),40);if(level===4){deadline=clock+32;hear(grid.indexOf('X'),40)}say(level===4?'廣播「小桃，妳為什麼不願意分享呢？」':'三件已齊 · 回到一樓出口',3)}
 }
 function update(d){
  clock+=d
+ if(hidden&&clock>=e.hideEnd){hidden=false;hear(cell(p),5);say('小桃忍不住喘了口氣！')}
+ 
  if(oven&&clock>=oven){oven=0;ring();hear(view,23)}
  if(clock>=nextCut&&![cell(p),cell(e),e.leg].some(k=>grid[k]==='D')){
  power=false;nextCut=Infinity;say('停電 · 鐵門關閉');tone(164,.6,.05,38)
  }
  let x=ux+Number(!!(keys.d||keys.ArrowRight))-Number(!!(keys.a||keys.ArrowLeft)),y=uy+Number(!!(keys.s||keys.ArrowDown))-Number(!!(keys.w||keys.ArrowUp)),l=Math.hypot(x,y)
  let fast=l&&!hidden&&(keys.Shift||sprint)&&energy>0
- energy=Math.max(0,Math.min(1,energy+d*(fast?-.2:keys.Shift||sprint?0:.14)))
+ energy=Math.max(0,Math.min(1,energy+d*(fast?-(.30+.035*level):keys.Shift||sprint?0:.115)))
  if(l&&!hidden){
  let speed=d*(fast?5.1:3)*(clock<boost?1.3:1)/l
  for(let [key,m] of [['x',x],['y',y]]){
  let a={...p};a[key]+=m*speed
  if([-.22,.22].every(i=>[-.22,.22].every(j=>walk(a.x+i,a.y+j,a.z))))Object.assign(p,a)
  }
- if(clock>=foot){foot=clock+(fast?.2:.41);tone(104,.1,.022,42);if(level)hear(cell(p),fast?8:1.65)}
+ if(clock>=foot){foot=clock+(fast?.2:.41);tone(104,.1,.022,42);if(level||fast)hear(cell(p),fast?9+level:1.85)}
  }
  if(!hidden)take()
  if(clock>=deadline){mode='timeout';release();return}
