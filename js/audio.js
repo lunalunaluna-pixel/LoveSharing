@@ -8,45 +8,69 @@ const bell=new Audio('./assets/audio/bell.wav')
 bell.volume=.26
 function ring(){if(!mute){bell.currentTime=0;bell.play().catch(()=>{})}}
 
-// LoveSharing 8-bit
-let song=null,loadingMusic=false,track=null,trackGain=null,offset=0,started=0
-async function loadMusic(){
- if(song||loadingMusic||!audio)return
- loadingMusic=true
+// 72 BPM exploration / 165 BPM chase
+const score=['LoveSharing-Midnight.mp3','LoveSharing-8bit.mp3'].map(file=>({
+ file,buffer:null,source:null,gain:null,loading:false,retry:0,offset:0,start:0,fadeEnd:0
+}))
+let activeCue=-1
+function loadMusic(){
+ for(const cue of score)if(!cue.buffer&&!cue.loading&&performance.now()>=cue.retry)loadCue(cue)
+}
+async function loadCue(cue){
+ cue.loading=true
  try{
-  const response=await fetch('./assets/audio/LoveSharing-8bit.mp3')
-  if(!response.ok)throw Error('Music HTTP '+response.status)
-  song=await audio.decodeAudioData(await response.arrayBuffer())
-  trackGain=audio.createGain()
-  trackGain.gain.value=0.26
-  trackGain.connect(audio.destination)
-  musicState()
- }catch(err){song=null;console.warn('背景音樂載入失敗',err)}
- finally{loadingMusic=false}
+  const r=await fetch('./assets/audio/'+cue.file)
+  if(!r.ok)throw Error('HTTP '+r.status)
+  cue.buffer=await audio.decodeAudioData(await r.arrayBuffer())
+  cue.gain=audio.createGain()
+  cue.gain.gain.value=0
+  cue.gain.connect(audio.destination)
+ }catch(err){
+  cue.buffer=null;cue.retry=performance.now()+10000
+  console.warn(cue.file,err)
+ }finally{cue.loading=false}
+}
+function silenceCue(cue,reset){
+ if(cue.source){
+  cue.offset=(cue.offset+audio.currentTime-cue.start)%cue.buffer.duration
+  cue.source.stop();cue.source.disconnect();cue.source=null
+  cue.gain.gain.cancelScheduledValues(audio.currentTime)
+  cue.gain.gain.value=0
+ }
+ if(reset)cue.offset=0
+ cue.fadeEnd=0
 }
 function musicState(){
- if(!song)return
- const playing=mode==='play'&&!document.hidden
- if(playing&&!track){
-  track=audio.createBufferSource()
-  track.buffer=song
-  track.loop=true
-  track.connect(trackGain)
-  started=audio.currentTime
-  track.start(0,offset)
- }else if(!playing&&track){
-  offset=(offset+audio.currentTime-started)%song.duration
-  track.stop()
-  track.disconnect()
-  track=null
+ if(!audio)return
+ const game=mode==='play',menu=mode==='title'||mode==='select'
+ if(!game&&!menu||document.hidden||mute){
+  const reset=!game&&!menu&&mode!=='pause'
+  for(const cue of score)silenceCue(cue,reset)
+  activeCue=-1;return
  }
- if(mode!=='play'&&mode!=='pause')offset=0
- trackGain.gain.value=mute?0:0.26
+ const now=audio.currentTime
+ const next=game&&e&&e.state==='追逐'&&score[1].buffer?1:0
+ if(!score[next].buffer)return
+ if(activeCue!==next){
+  activeCue=next
+  score.forEach((cue,i)=>{
+   if(!cue.gain)return
+   if(i===next&&!cue.source){
+    cue.source=audio.createBufferSource()
+    cue.source.buffer=cue.buffer;cue.source.loop=true;cue.source.connect(cue.gain)
+    cue.start=now;cue.source.start(0,cue.offset)
+   }
+   if(!cue.source)return
+   const gain=cue.gain.gain,value=gain.value
+   gain.cancelScheduledValues(now);gain.setValueAtTime(value,now)
+   const end=now+(next===1?.32:1.3)
+   gain.linearRampToValueAtTime(i===next?(i===0?.34:.26):0,end)
+   cue.fadeEnd=i===next?0:end
+  })
+ }
+ for(const cue of score)if(cue.fadeEnd&&now>=cue.fadeEnd)silenceCue(cue,false)
 }
-function musicFrame(){
- musicState()
- requestAnimationFrame(musicFrame)
-}
+function musicFrame(){musicState();requestAnimationFrame(musicFrame)}
 requestAnimationFrame(musicFrame)
 if(typeof window.addEventListener==='function'){
  window.addEventListener('pointerdown',beginAudio,true)
