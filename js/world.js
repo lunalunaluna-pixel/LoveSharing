@@ -7,7 +7,23 @@ const distance=(a,b)=>a.z===b.z?Math.hypot(a.x-b.x,a.y-b.y):Infinity
 const pass=k=>Boolean(grid[k])&&grid[k]!='#'&&grid[k]!='G'&&(grid[k]!='D'||power)
 const walk=(x,y,z)=>x>=0&&y>=0&&x<W&&y<H&&pass(cell({x,y,z}))
 function say(t,d=2){notice=t;until=clock+d}
+const goodsNames=['杜◯斯','七◯香菸','◯灣啤酒']
+const saveKey='LoveSharing.cleared.v1'
+let savedOK=true
+function readCleared(){
+ try{
+ const n=Number(localStorage.getItem(saveKey))
+ return Number.isInteger(n)&&n>=0&&n<=5?n:0
+ }catch{savedOK=false;return 0}
+}
+let cleared=readCleared()
+function recordWin(){
+ cleared=Math.max(cleared,readCleared(),level+1)
+ try{localStorage.setItem(saveKey,String(cleared));savedOK=true}catch{savedOK=false}
+}
 function reset(n){
+ if(!Number.isInteger(n)||n<0||n>=levels.length||n>cleared){tone(140,.15);return}
+
  coins=boost=0;served=false;level=n;grid=levels[n].rows.join('').split('')
  p=center(grid.indexOf('P'));e={...center(grid.indexOf('R')),angle:Math.PI/2,state:'巡邏',dest:null,leg:null,focus:0,search:0,rest:1}
  bag=[];card=power=n===0;hidden=false;clock=foot=beat=cool=viewUntil=until=0;energy=1;deadline=Infinity;delay=oven=0;nextCut=Infinity;mode='play';release();ring();if(n===4)say('廣播「歡迎蒞臨雪玲祭。」',3)
@@ -64,7 +80,7 @@ function take(){
  if(v==='C'&&!power)return say('冷藏櫃上鎖 · 先送電',.6)
  grid[k]='.';hear(k,7+level);tone(740,.42)
  if(v==='K'){card=true;say('取得店員卡');return}
- bag.push('ABC'.indexOf(v));say('取得 '+['杜蕾斯','七星香菸','台灣啤酒'][bag.at(-1)])
+ bag.push('ABC'.indexOf(v));say('取得 '+goodsNames[bag.at(-1)])
  if(bag.length===3){delay=clock+[0,3,5,6,8][level];ring();if(level>=1&&e.z===0)hear(grid.indexOf("X"),40);if(level===4){deadline=clock+32;hear(grid.indexOf('X'),40)}say(level===4?'廣播「小桃，妳為什麼不願意分享呢？」':'三件已齊 · 回到一樓出口',3)}
 }
 function update(d){
@@ -88,7 +104,7 @@ function update(d){
  }
  if(!hidden)take()
  if(clock>=deadline){mode='timeout';release();return}
- if(bag.length===3&&clock>=delay&&near('X',.8)>=0){mode='win';release();ring();return}
+ if(bag.length===3&&clock>=delay&&near('X',.8)>=0){recordWin();mode='win';release();ring();return}
  think(d)
  if(clock>=beat){beat=clock+Math.min(2,.29+distance(e,p)*.16);tone(64,.42,.06,32)}
  if(!hidden&&distance(p,e)<.58&&clearLine(e,p)){

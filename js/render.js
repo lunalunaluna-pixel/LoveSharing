@@ -6,14 +6,43 @@ function button(x,y,w,text,active=true){
  panel(x,y,w,54,active?'#abe4d3':'#263744')
  label(text,x+w/2,y+36,23,active?'#10202a':'#def2f2')
 }
+const caughtLines=[
+ '「小桃，妳還在等他來接妳呀？」',
+ '「他說喜歡粉紅色。我就挑了這條裙子。」',
+ '「妳跟他的合照，我留了一半。猜猜是哪一半？」',
+ '「他身邊的位置剛好只夠站一個人呢。」',
+ '「小桃，謝謝妳把他讓給我。……妳說妳沒答應？」'
+]
+// Small unbranded package icons, with the masked names in the title and pickup text.
+function packageIcon(i,x,y,h){
+ g.save();g.translate(x,y);g.scale(h/40,h/40)
+ if(i===0){
+ panel(-12,-19,24,38,ramp(-12,0,12,0,'#cd5210','#ffa925','#f57c18','#a63b19'),2)
+ box(-11,-18,21,2,'#ffe06f');panel(-10,-10,18,8,'#134290',4)
+ label('◯',-1,-3,7);box(-9,6,12,1,'#ffecac');box(-9,9,8,1,'#ffe697')
+ }else if(i===1){
+ panel(-12,-19,24,38,'#e8e7e2',2)
+ box(-5,-19,10,7,'#151a24');box(-12,-15,24,1,'#9b9897')
+ for(let n=0;n<5;n++)box(-4+n*2,-17,1,1,'#fff')
+ label('7',0,9,20,'#bca061');box(-9,14,18,1,'#635f59')
+ }else{
+ panel(-11,-17,22,35,ramp(-11,0,11,0,'#929dae','#faffff','#bbc2c9','#7b8792'),4)
+ box(-9,-19,18,3,'#d1dee4');box(-9,17,18,2,'#c5d5df')
+ for(let n=-9;n<10;n+=3)box(n,6-Math.cos(n/5)*3,2,9+Math.cos(n/5)*3,'#255795')
+ label('◯',0,-4,10,'#13644b')
+ }
+ g.restore()
+}
 function menu(){
  if(mode==='title'){
  g.drawImage(art[0],0,0,1100,620)
  let a=g.createLinearGradient(0,320,0,620)
  a.addColorStop(0,'#060c1500');a.addColorStop(.08,'#080e18');a.addColorStop(1,'#080e18')
  box(349,320,402,300,a)
- for(let i=0;i<3;i++)item(i,466+i*84,371,48)
- label('五夜逃生    /    V0.5.2',550,428,21)
+ for(let i=0;i<3;i++){
+ let x=436+i*114;packageIcon(i,x,363,37);label(goodsNames[i],x,402,17,'#fff0cf')
+ }
+ label('五夜逃生    /    V0.5.3',550,432,19)
  button(410,448,280,'選擇夜班')
  label('被捕會突然出現貼臉特寫與音效',550,544,21,'#ffb5b7')
  label('固定開啟  ·  無連續閃光',550,577,17,'#c5b8bd')
@@ -24,19 +53,27 @@ function menu(){
  label('選擇夜班',550,78,36)
  levels.forEach((l,i)=>{
  let y=105+i*83
+ if(i>cleared){
+ panel(96,y,908,73,'#131c28ed');label('0'+(i+1),143,y+46,24,'#788697')
+ g.beginPath();g.arc(207,y+33,9,Math.PI,Math.PI*2);g.strokeStyle='#d7b67a';g.lineWidth=3;g.stroke()
+ panel(194,y+32,26,19,'#d7b67a',4);oval(207,y+41,2,4,'#332717')
+ label('通過第'+['一','二','三','四'][i-1]+'夜後解鎖',344,y+45,21,'#a8b1ba')
+ return
+ }
  panel(96,y,908,73,'#172836ed');box(96,y+6,4,61,l.color)
  label('0'+(i+1),143,y+46,24,l.color)
  g.save();g.textAlign='left';g.font='bold 23px sans-serif';g.fillStyle='#fff';g.fillText(l.name,195,y+30)
- g.font='18px sans-serif';g.fillStyle='#b4cbd7';g.fillText(l.tip,195,y+58,758);g.restore()
- label('›',971,y+45,31,l.color)
+ g.font='18px sans-serif';g.fillStyle='#b4cbd7';g.fillText(l.tip,195,y+58,695);g.restore()
+ label(i<cleared?'已通關':'挑戰',946,y+44,19,l.color)
  })
- label('拖曳移動  ·  按住奔跑  ·  靠近設施按互動',550,552,21)
+ label(savedOK?'拖曳移動  ·  按住奔跑  ·  靠近設施按互動':'無法儲存進度，離開本頁後會重置',550,552,21)
  label('方向鍵 / WASD     Shift 奔跑     E 互動     Esc 暫停',550,588,18,'#abc6c7');return
  }
  let win=mode==='win',paused=mode==='pause'
  label('NIGHT   0'+(level+1)+'    /    '+levels[level].name,550,125,23,levels[level].color)
  label(paused?'暫停':win?(level===4?'天亮了':'平安下班'):mode==='timeout'?'大門已上鎖':'她找到妳了',550,238,62)
- label(paused?levels[level].tip:win?'玻璃門關上了。袋子裡傳來鈴聲。':mode==='timeout'?'最後一件商品拿到後，妳有 32 秒。':'「小桃，妳忘了拿收據。」',550,307,22,'#ffc7c6')
+ label(paused?levels[level].tip:win?'玻璃門關上了。袋子裡傳來鈴聲。':mode==='timeout'?'最後一件商品拿到後，妳有 32 秒。':caughtLines[level],550,307,22,'#ffc7c6')
+ if(win)label(!savedOK?'進度只保留至關閉本頁':cleared===5?'五夜全數通關':'已解鎖至第 '+(cleared+1)+' 夜',550,349,18,'#abe4d3')
  button(407,374,286,paused?'繼續':win?(level===4?'回到首頁':'下一夜'):'重新挑戰')
  button(407,450,286,'選擇夜班',false)
 }
@@ -165,7 +202,7 @@ function board(z){
  label(served?'售罄':'雪淋霜',22,35,14,'#4c2339')
  if(!served){label('▼',22,23,15,'#b26a32');label('☁',22,13,18,'#fff')}
  }else if('ABC'.includes(v)){
- glow(22,21,38,'#b3ecff95');item('ABC'.indexOf(v),22,21+Math.sin(clock*3)*2,35)
+ glow(22,21,38,'#b3ecff95');packageIcon('ABC'.indexOf(v),22,21+Math.sin(clock*3)*2,35)
  if(v==='B'&&!card||v==='C'&&!power){box(27,24,17,19,'#642834');label('鎖',35,39,14)}
  }else if(names[v])device(v)
  g.restore()
@@ -217,7 +254,7 @@ function draw(){
  panel(261,4,157,50,'#040c15',10)
  label('STA',133,585,13,l.color)
  label('0'+(level+1)+'  '+l.name,139,37,21,l.color)
- for(let i=0;i<3;i++){g.globalAlpha=bag.includes(i)?1:.28;item(i,300+43*i,29,38);g.globalAlpha=1}
+ for(let i=0;i<3;i++){g.globalAlpha=bag.includes(i)?1:.28;packageIcon(i,300+43*i,29,38);g.globalAlpha=1}
  label((p.z+1)+'F  ·  '+bag.length+' / 3',471,37,20)
  label(card?'卡 ✓':'無卡',568,37,18)
  label(power?'供電'+(isFinite(nextCut)?' '+Math.max(0,Math.ceil(nextCut-clock))+'s':''):'斷電',659,37,18,power?'#aeebd3':'#f99')
