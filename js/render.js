@@ -71,8 +71,15 @@ function menu(){
  }
  let win=mode==='win',paused=mode==='pause'
  label('NIGHT   0'+(level+1)+'    /    '+levels[level].name,550,125,23,levels[level].color)
- label(paused?'暫停':win?(level===4?'天亮了':'平安下班'):mode==='timeout'?'大門已上鎖':'她找到妳了',550,238,62)
- label(paused?'返回標題會結束本局，已通關的進度會保留。':win?'玻璃門關上了。袋子裡傳來鈴聲。':mode==='timeout'?'最後一件商品拿到後，妳有 32 秒。':caughtLines[level],550,307,22,'#ffc7c6')
+  const nightResult = [
+  ['平安下班','「奇怪……他怎麼還沒來接我？」'],
+  ['虛驚一場','「他傳來的照片裡，為什麼會有那隻兔子？」'],
+  ['逃出生天','「我們的合照……怎麼變成她跟他了？」'],
+  ['逐漸消失','「他接了電話，卻問我是哪一位。」'],
+  ['回到原點','恭喜妳，回到沒有雪玲兔的時間線']
+ ][level]
+ label(paused?'暫停':win?nightResult[0]:mode==='timeout'?'大門已上鎖':'她找到妳了',550,238,62)
+ label(paused?'返回標題會結束本局，已通關的進度會保留。':win?nightResult[1]:mode==='timeout'?'最後一件商品拿到後，妳有 32 秒。':caughtLines[level],550,307,22,'#ffc7c6')
  if(win)label(!savedOK?'進度只保留至關閉本頁':cleared===5?'五夜全數通關':'已解鎖至第 '+(cleared+1)+' 夜',550,349,18,'#abe4d3')
  button(407,374,286,paused?'繼續':win?(level===4?'回到首頁':'下一夜'):'重新挑戰')
  button(407,450,286,'選擇夜班',false);button(407,526,286,'返回標題',false)
