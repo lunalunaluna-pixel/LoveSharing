@@ -68,4 +68,33 @@ function frame(t){
  if(mode==='play')update(Math.min(.04,(t-last)/1000))
  last=t;draw();requestAnimationFrame(frame)
 }
-frame(0)
+frame(0);(() => {
+  const picnic = new Image()
+  picnic.src = './assets/images/ending.png'
+  const finalWin = () => mode === 'win' && level === 4
+  const oldMenu = menu
+  menu = function(){
+    if (!finalWin()) return oldMenu()
+    g.save()
+    box(0,0,1100,620,'#fff2ce')
+    if (picnic.naturalWidth) g.drawImage(picnic,0,0,1100,620)
+    else { actor(false,550,385,265) }
+    panel(183,451,734,66,'#fff9e8f2',33)
+    label('恭喜妳，回到沒有雪玲兔的時間線',550,496,36,'#522d22')
+    for (const [x,text] of [[311,'選擇夜班'],[561,'返回標題']]){
+      panel(x,537,228,56,'#763f30',28)
+      label(text,x+114,574,24,'#fff8e3')
+    }
+    g.restore()
+  }
+  const oldDown = c.onpointerdown
+  c.onpointerdown = function(event){
+    if (!finalWin()) return oldDown.call(this,event)
+    const b=c.getBoundingClientRect()
+    const x=(event.clientX-b.left)*1100/b.width
+    const y=(event.clientY-b.top)*620/b.height
+    if(y<537||y>593)return
+    if(x>=311&&x<=539)mode='select'
+    else if(x>=561&&x<=789)backToTitle()
+  }
+})()
