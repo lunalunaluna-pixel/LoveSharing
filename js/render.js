@@ -42,7 +42,7 @@ function menu(){
  for(let i=0;i<3;i++){
  let x=436+i*114;packageIcon(i,x,363,37);label(goodsNames[i],x,402,17,'#fff0cf')
  }
- label('五夜逃生    /    V0.5.4',550,432,19)
+ label('五夜逃生    /    V0.5.5',550,432,19)
  button(410,448,280,'選擇夜班')
  label('被捕會突然出現貼臉特寫與音效',550,544,21,'#ffb5b7')
  label('固定開啟  ·  無連續閃光',550,577,17,'#c5b8bd')
@@ -293,5 +293,60 @@ function draw(){
  else if(clock>=until&&bag.length<3&&level>=3)hint=level===3?(p.z?'百貨公司 · 二樓':'百貨公司 · 一樓'):'聖誕廣場'
  label(hint,570,587,21,'#f1e4d7')
  if(isFinite(deadline))label(Math.ceil(deadline-clock)+' s',864,589,27,'#ff8799')
- useBtn.textContent=camera>=0?'退出':hidden?'離開':names[grid[near('SHMTVLF')]]||'互動'
+ const deviceHere=grid[near('SHMTVLF')]
+ const kind=camera>=0||hidden?'leave':deviceHere||'idle'
+ const title=camera>=0?'退出':hidden?'離開':({L:p.z?'下樓':'上樓',H:'躲藏',M:'加熱',T:'移架',V:'監看',S:'送電',F:'兌換'})[kind]||'互動'
+ touchControl(useBtn,kind,title,kind!=='idle')
+ touchControl(by('run'),'run','奔跑',runningNow,energy)
+}
+
+// Draw both touch controls in the same coordinate system.
+function paintControl(ctx,kind,title,active,fraction=1){
+ const c=ctx,run=kind==='run',ink=run?'#98f6dc':'#ffdda6'
+ c.save();c.clearRect(0,0,120,120)
+ function arc(r,start,end,color,w){
+  c.beginPath();c.arc(60,60,r,start,end);c.lineWidth=w;c.strokeStyle=color;c.stroke()
+ }
+ function path(d,color,w=3.6){
+  c.lineWidth=w;c.strokeStyle=color;c.stroke(new Path2D(d))
+ }
+ c.lineCap='round';c.lineJoin='round'
+ const bg=c.createLinearGradient(0,5,0,115)
+ bg.addColorStop(0,active?(run?'#22665f':'#725238'):'#203340')
+ bg.addColorStop(1,'#080e1bee')
+ c.beginPath();c.arc(60,60,53,0,Math.PI*2);c.fillStyle=bg;c.fill()
+ arc(52,0,Math.PI*2,ink+'50',1.4)
+ arc(46,0,Math.PI*2,ink+'18',1)
+ if(run)arc(52,-Math.PI/2,-Math.PI/2+Math.PI*2*fraction,ink,3.5)
+ else for(let a of [0,Math.PI])arc(52,a-.78,a+.78,ink,3)
+ const shapes={
+  run:'M66 37a5 5 0 1 1 0-10a5 5 0 1 1 0 10 M42 49L51 40L63 43L57 55L69 61L73 71 M57 55L47 66L35 66 M63 43L70 51L81 47 M30 54H43 M32 42H38',
+  M:'M37 33H83V65H37Z M44 40H65V57H44Z M73 41H76 M73 47H76 M74 54V57 M42 69H46 M74 69H78',
+  V:'M37 34H83V60H37Z M60 61V68 M48 69H72 M43 40H49 M43 40V46 M77 54H71 M77 54V48',
+  L:'M40 69V30H80V69Z M60 41V69 M46 53L51 47L56 53 M51 47V60 M65 55L70 61L75 55 M70 47V61',
+  H:'M45 70V29H75V70Z M53 36H67 M53 43H67 M68 53V60',
+  S:'M64 26L43 52H58L54 72L78 43H62Z',
+  T:'M38 49H82 M48 39L38 49L48 59 M72 39L82 49L72 59',
+  F:'M49 54L60 72L71 54Z M44 48Q39 42 49 39Q45 34 56 33L62 26Q72 29 70 37Q81 40 76 48Z',
+  leave:'M59 30H42V68H59 M55 49H82 M72 39L82 49L72 59',
+  idle:'M51 53V32Q55 25 59 32V47V41Q63 36 67 41V48V44Q71 39 75 45V50Q79 44 82 51V60L74 72H53L38 54Q38 47 45 51L51 57 M43 33L39 30 M52 22V18 M65 28L69 24'
+ }
+ path(shapes[kind]||shapes.idle,ink)
+ c.fillStyle=ink;c.textAlign='center';c.font='bold 19px sans-serif';c.fillText(title,60,94,74)
+ c.restore()
+}
+function touchControl(btn,kind,text,lit,amount=1){
+ if(!btn.setAttribute)return
+ const v=Math.round(amount*60),sig=[kind,text,lit,v].join('/')
+ if(btn._sig===sig)return
+ if(!btn._pad){
+  btn._pad=document.createElement('canvas')
+  btn._pad.width=btn._pad.height=240
+  btn._pad.style.cssText='width:100%;height:100%;display:block;pointer-events:none;margin:0'
+  btn.replaceChildren(btn._pad)
+  btn.style.cssText='padding:0;background:transparent;border:0;aspect-ratio:1;line-height:0;filter:drop-shadow(0 2px 4px #0008);-webkit-tap-highlight-color:transparent'
+  btn._pad.getContext('2d').scale(2,2)
+ }
+ btn._sig=sig;btn.setAttribute('aria-label',text)
+ paintControl(btn._pad.getContext('2d'),kind,text,lit,v/60)
 }
