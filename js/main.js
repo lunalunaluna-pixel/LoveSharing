@@ -68,7 +68,8 @@ function frame(t){
  if(mode==='play')update(Math.min(.04,(t-last)/1000))
  last=t;draw();requestAnimationFrame(frame)
 }
-frame(0);(() => {
+frame(0)
+;(() => {
   const picnic = new Image()
   picnic.src = './assets/images/ending.png'
   const finalWin = () => mode === 'win' && level === 4
