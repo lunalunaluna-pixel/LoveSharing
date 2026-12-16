@@ -9,7 +9,7 @@ bell.volume=.26
 function ring(){if(!mute){bell.currentTime=0;bell.play().catch(()=>{})}}
 
 // 72 BPM exploration / 165 BPM chase
-const score=['LoveSharing-Midnight.mp3','LoveSharing-8bit.mp3'].map(file=>({
+const score=['LoveSharing-Midnight.mp3','LoveSharing-8bit.mp3','LoveSharing-Picnic.mp3'].map(file=>({
  file,buffer:null,source:null,gain:null,loading:false,retry:0,offset:0,start:0,fadeEnd:0
 }))
 let activeCue=-1
@@ -43,13 +43,22 @@ function silenceCue(cue,reset){
 function musicState(){
  if(!audio)return
  const game=mode==='play',menu=mode==='title'||mode==='select'
- if(!game&&!menu||document.hidden||mute){
-  const reset=!game&&!menu&&mode!=='pause'
+ const picnicScene=mode==='win'&&level===4
+ if(picnicScene){
+  silenceCue(score[0],true)
+  silenceCue(score[1],true)
+  if(activeCue!==2)activeCue=-1
+ }else{
+  silenceCue(score[2],true)
+  if(activeCue===2)activeCue=-1
+ }
+ if(!game&&!menu&&!picnicScene||document.hidden||mute){
+  const reset=!picnicScene&&!game&&!menu&&mode!=='pause'
   for(const cue of score)silenceCue(cue,reset)
   activeCue=-1;return
  }
  const now=audio.currentTime
- const next=game&&e&&e.state==='追逐'&&score[1].buffer?1:0
+ const next=picnicScene?2:game&&e&&e.state==='追逐'&&score[1].buffer?1:0
  if(!score[next].buffer)return
  if(activeCue!==next){
   activeCue=next
@@ -63,8 +72,8 @@ function musicState(){
    if(!cue.source)return
    const gain=cue.gain.gain,value=gain.value
    gain.cancelScheduledValues(now);gain.setValueAtTime(value,now)
-   const end=now+(next===1?.32:1.3)
-   gain.linearRampToValueAtTime(i===next?(i===0?.34:.26):0,end)
+   const end=now+(next===2?.45:next===1?.32:1.3)
+   gain.linearRampToValueAtTime(i===next?([.34,.26,.29][i]):0,end)
    cue.fadeEnd=i===next?0:end
   })
  }
