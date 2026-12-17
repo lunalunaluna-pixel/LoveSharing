@@ -603,4 +603,168 @@ update=function(d){
 };
 })();
  </script>
+ <script>
+;(()=>{
+if(window.loveGuide68)return;
+window.loveGuide68=true;
+
+const clues=[
+ [
+  ['取得店員卡','前往左側拿卡，解鎖香菸櫃。'],
+  ['恢復電源','啟動右側的電閘，才能取得啤酒。'],
+  ['集齊三件商品','靠近杜◯斯、七◯香菸及◯灣啤酒即可拾取。'],
+  ['利用貨架與微波爐','微波爐會在三秒後發聲，引開雪◯兔。'],
+  ['從下方出口離開','避開紅色視線，保留體力用於逃跑。']
+ ],
+ [
+  ['拿卡與送電','左上方拿店員卡、左下方送電。'],
+  ['收集三枚雪◯幣','每枚五元，湊齊十五元。'],
+  ['補鮮奶','到左下方咖啡櫃檯互動，去冰補奶另收費。'],
+  ['集齊三件商品','微波免費，善用聲音與躲藏櫃。'],
+  ['前往下方出口','補鮮奶與商品都完成才能離開。']
+ ],
+ [
+  ['拿卡與啟動電閘','每次通電只維持十四秒。'],
+  ['中央上方驗卡','有電且持卡才可驗卡，驗完解鎖菸櫃。'],
+  ['中央下方解除門禁','驗卡後趁有電時再操作下方終端。'],
+  ['收集三件商品','穿越鐵門，到上方電閘可重新送電。'],
+  ['從下方出口離開','供電中斷時留意鐵門，謹慎規劃路線。']
+ ],
+ [
+  ['跨樓層取得商品','左上角唯一電梯；一樓取卡與杜◯斯。'],
+  ['接通甲、乙雙閘','一樓甲閘、二樓乙閘，限二十五秒連動。'],
+  ['兌換雪◯霜','兩層各一枚雪◯幣，到二樓冰淇淋機兌換。'],
+  ['取得二樓菸酒','啤酒須雙閘通電；小心廣播引來雪◯兔。'],
+  ['返回一樓出口','商品與雪◯霜都完成後才能下班。']
+ ],
+ [
+  ['雙閘限時連動','左上甲閘、右下乙閘，限二十五秒。'],
+  ['取卡、啟動舞台','雙閘完成後啟動舞台，迎接第一波追擊。'],
+  ['集齊三件商品','舞台啟動後才出現杜◯斯；菸需卡、酒需電。'],
+  ['前往中央聖誕樹點燈','全黑，只剩◯桃、聖誕樹與兔子的紅色視線。'],
+  ['二十二秒內逃離','出口六秒後解鎖；憑記憶避開障礙物。']
+ ]
+];
+
+// 第一、二關難度
+const hear0=hear;
+hear=function(k,r){
+ if(level===0&&r<=11)r*=1.12;
+ if(level===1&&r<=11)r*=1.16;
+ return hear0(k,r);
+};
+const think0=think;
+think=function(d){
+ if(level===1&&mode==='play'&&e.state==='巡邏'&&
+    e.dest===null&&e.leg===null&&e.rest<=0&&Math.random()<.25){
+  const sites=grid.map((v,k)=>'FSOK'.includes(v)&&
+   center(k).z===e.z&&distance(e,center(k))>3?k:-1).filter(k=>k>=0);
+  if(sites.length)e.dest=sites[Math.floor(Math.random()*sites.length)];
+ }
+ return think0(d);
+};
+
+// 任務視窗
+let fromPause=false;
+function openGuide(paused){
+ fromPause=paused;
+ release();
+ closeCamera();
+ mode='guide';
+ if(typeof musicState==='function')musicState();
+}
+function closeGuide(primary){
+ release();
+ mode=primary?'play':fromPause?'pause':'select';
+ if(typeof musicState==='function')musicState();
+}
+const reset0=reset;
+reset=function(n){
+ const old=grid;
+ reset0(n);
+ if(grid!==old&&mode==='play')openGuide(false);
+};
+
+function words(s,x,y,n,color='#edf4f5',align='left',max=560){
+ g.fillStyle=color;
+ g.textAlign=align;
+ g.font='700 '+n+'px "PingFang TC","Microsoft JhengHei","Noto Sans CJK TC","Noto Sans TC",sans-serif';
+ g.fillText(s,x,y,max);
+}
+function pill(x,y,w,h,s,ink,primary){
+ panel(x,y,w,h,primary?ink:ink+'65',10);
+ if(!primary)panel(x+1,y+1,w-2,h-2,'#151e2d',9);
+ words(s,x+w/2,y+h/2+8,23,primary?'#101a23':'#e1ebf0','center',w-20);
+}
+function guide(){
+ const ink=levels[level].color;
+ g.save();
+ g.drawImage(art[7],0,500,1536,866,0,0,1100,620);
+ box(0,0,1100,620,'#030713d9');
+ panel(51,41,998,538,ink+'70',15);
+ panel(53,43,994,534,'#0b1420',13);
+ panel(72,62,298,498,'#090f1b',10);
+ box(90,79,4,105,ink);
+ words('夜班任務',107,103,23,ink);
+ words('NIGHT 0'+(level+1),107,139,29,'#f1e9dd');
+ words(levels[level].name,107,178,29,'#f5f0e6','left',244);
+ glow(221,327,139,ink+'28');
+ actor(false,221,437,211);
+ box(91,466,260,1,ink+'40');
+ words('方向鍵／搖桿移動',91,496,20,'#c4d5de','left',260);
+ words('Shift 奔跑 · E 互動',91,531,19,'#c4d5de','left',260);
+
+ words('通關步驟',395,96,26,ink);
+ for(let i=0;i<5;i++){
+  const y=114+i*76;
+  panel(394,y,630,67,'#151f2e',8);
+  panel(408,y+12,42,42,ink+'24',8);
+  words('0'+(i+1),429,y+39,21,ink,'center',42);
+  words(clues[level][i][0],466,y+27,23,'#f3f0e9','left',540);
+  words(clues[level][i][1],466,y+52,18,'#c7d5df','left',540);
+ }
+
+ pill(394,509,251,49,fromPause?'返回暫停':'返回選關',ink,false);
+ pill(657,509,367,49,fromPause?'繼續遊戲':'開始夜班',ink,true);
+ g.restore();
+}
+
+const menu0=menu;
+menu=function(){
+ if(mode==='guide')return guide();
+ menu0();
+ if(mode==='pause'){
+  pill(324,510,452,52,'夜班任務說明',levels[level].color,false);
+ }
+};
+
+const down0=c.onpointerdown;
+c.onpointerdown=function(a){
+ const b=c.getBoundingClientRect();
+ const x=(a.clientX-b.left)*1100/b.width;
+ const y=(a.clientY-b.top)*620/b.height;
+ if(mode==='guide'){
+  if(y>=509&&y<=558){
+   if(x>=394&&x<=645)closeGuide(false);
+   else if(x>=657&&x<=1024)closeGuide(true);
+  }
+  return;
+ }
+ if(mode==='pause'&&x>=324&&x<=776&&y>=510&&y<=562)
+  return openGuide(true);
+ return down0.call(this,a);
+};
+
+const key0=window.onkeydown;
+window.onkeydown=function(a){
+ if(mode==='guide'){
+  if(!a.repeat&&a.key==='Enter')closeGuide(true);
+  else if(!a.repeat&&a.key==='Escape')closeGuide(false);
+  a.preventDefault?.();
+  return;
+ }
+ return key0.call(this,a);
+};
+})();
+ </script>
 </body></html>
