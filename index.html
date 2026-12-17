@@ -905,4 +905,22 @@ window.onkeydown=function(a){
  },true);
 })();
 </script>
+ <script>
+;(()=>{
+ if(window.loveMusic70)return;
+ window.loveMusic70=true;
+ const originalMusicState=musicState;
+ musicState=function(){
+  if(mode!=='pause'&&mode!=='guide')
+   return originalMusicState();
+  const savedMode=mode;
+  try{
+   mode='play';
+   return originalMusicState();
+  }finally{
+   mode=savedMode;
+  }
+ };
+})();
+</script>
 </body></html>
