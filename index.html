@@ -365,4 +365,210 @@ draw=function(){
 };
 })();
 </script>
+ <script>
+;(()=>{
+if(window.loveDark66)return;
+window.loveDark66=true;
+
+// 第五關背景音樂互斥
+const musicNodes=new Set(),mediaNodes=new Set();
+const ap=window.AudioBufferSourceNode?.prototype;
+
+if(ap){
+ const start=ap.start;
+ ap.start=function(...args){
+  const result=start.apply(this,args);
+  if(this.buffer?.duration>=12){
+   musicNodes.add(this);
+   this.addEventListener('ended',
+    ()=>musicNodes.delete(this),{once:true});
+  }
+  return result;
+ };
+}
+
+const mp=window.HTMLMediaElement?.prototype;
+if(mp){
+ const play=mp.play;
+ mp.play=function(...args){
+  if(this.loop||/LoveSharing[^/]*\.mp3/i.test(this.currentSrc||this.src||'')){
+   mediaNodes.add(this);
+   if(level===4){
+    this.pause();
+    return Promise.resolve();
+   }
+  }
+  return play.apply(this,args);
+ };
+}
+
+function stopNode(src){
+ if(!src)return;
+ try{src.stop()}catch{}
+ try{src.disconnect()}catch{}
+ musicNodes.delete(src);
+}
+
+const music0=musicState;
+musicState=function(){
+ if(level!==4)return music0();
+ if(!audio)return;
+
+ const wanted=mute||document.hidden?-1:
+ mode==='play'?1:mode==='win'?2:
+ ['title','select'].includes(mode)?0:-1;
+
+ const now=audio.currentTime;
+
+ for(const [i,cue] of score.entries()){
+  if(i===wanted)continue;
+  if(cue.source){
+   try{silenceCue(cue,mode!=='pause')}catch{
+    stopNode(cue.source);
+    cue.source=null;
+   }
+  }
+  if(mode!=='pause')cue.offset=0;
+  if(cue.gain){
+   cue.gain.gain.cancelScheduledValues(now);
+   cue.gain.gain.setValueAtTime(0,now);
+  }
+  cue.fadeEnd=0;
+ }
+
+ const cue=score[wanted];
+
+ for(const src of musicNodes)
+  if(src!==cue?.source)stopNode(src);
+
+ for(const el of mediaNodes)
+  if(!el.paused)el.pause();
+
+ if(!cue?.buffer||!cue.gain){
+  activeCue=-1;
+  return;
+ }
+
+ if(!cue.source){
+  const src=audio.createBufferSource();
+  src.buffer=cue.buffer;
+  src.loop=true;
+  src.connect(cue.gain);
+  cue.source=src;
+  cue.start=now;
+  src.start(0,cue.offset||0);
+ }
+
+ cue.gain.gain.cancelScheduledValues(now);
+ cue.gain.gain.setValueAtTime([.34,.26,.29][wanted],now);
+ cue.fadeEnd=0;
+ activeCue=wanted;
+};
+
+document.addEventListener?.(
+ 'visibilitychange',()=>musicState()
+);
+
+// 點燈後的全黑模式
+const board0=board;
+board=function(z){
+ if(level!==4||mode!=='play'||!Number.isFinite(deadline))
+  return board0(z);
+
+ g.save();
+ box(-132,0,132,H*44,'#000000');
+ box(W*44,0,132,H*44,'#000000');
+
+ g.beginPath();
+ g.rect(0,0,W*44,H*44);
+ g.clip();
+
+ // 保留主角原本的行走影格
+ let sprite=null;
+ const m=g.getTransform(),img=g.drawImage;
+ const px=p.x*44,py=p.y*44+9;
+ const sx=m.a*px+m.c*py+m.e;
+ const sy=m.b*px+m.d*py+m.f;
+
+ g.drawImage=function(...args){
+  const a=this.getTransform();
+  if(p.z===z&&args.length===9&&
+   Math.abs(a.e-sx)<.01&&Math.abs(a.f-sy)<.01)
+   sprite=[a,args];
+  return img.apply(this,args);
+ };
+
+ try{board0(z)}finally{
+  g.drawImage=img;
+ }
+
+ // 完全遮蔽地圖
+ g.globalAlpha=1;
+ box(0,0,W*44,H*44,'#000000');
+
+ // 雪◯兔的紅色視線
+ if(e.z===z){
+  const x=e.x*44,y=e.y*44;
+
+  g.beginPath();
+  g.moveTo(x,y);
+
+  for(let i=-36;i<=36;i++){
+   const a=e.angle+halfAngle()*i/36;
+   const dx=Math.cos(a),dy=Math.sin(a);
+   let r=0;
+
+   while(r<range()&&walk(e.x+dx*r,e.y+dy*r,z))
+    r+=.06;
+
+   g.lineTo(x+44*dx*r,y+44*dy*r);
+  }
+
+  g.closePath();
+
+  const light=g.createRadialGradient(
+   x,y,0,x,y,range()*44
+  );
+
+  light.addColorStop(0,'#ff315ccc');
+  light.addColorStop(1,'#a9003233');
+
+  g.fillStyle=light;
+  g.fill();
+  g.strokeStyle='#ff658d88';
+  g.lineWidth=1;
+  g.stroke();
+ }
+
+ // 唯一可見的聖誕樹
+ const k=grid.indexOf('Y');
+
+ if(k>=0&&center(k).z===z){
+  const t=center(k);
+
+  glow(t.x*44,t.y*44-10,46,'#ff466077');
+
+  g.save();
+  g.translate((k%W)*44,Math.floor((k%N)/W)*44);
+  device('Y',z);
+  g.restore();
+ }
+
+ // 主角發光
+ if(p.z===z){
+  glow(px,py-20,34,'#9dfde875');
+
+  if(hidden)label('藏',px,py-19,20);
+  else if(sprite){
+   g.save();
+   g.setTransform(sprite[0]);
+   img.apply(g,sprite[1]);
+   g.restore();
+  }else actor(false,px,py,41);
+ }
+
+ g.restore();
+};
+})();
+</script>
 </body></html>
