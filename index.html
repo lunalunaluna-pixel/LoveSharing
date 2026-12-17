@@ -697,39 +697,114 @@ function pill(x,y,w,h,s,ink,primary){
  words(s,x+w/2,y+h/2+8,23,primary?'#101a23':'#e1ebf0','center',w-20);
 }
 function guide(){
- const ink=levels[level].color;
- g.save();
- g.drawImage(art[7],0,500,1536,866,0,0,1100,620);
- box(0,0,1100,620,'#030713d9');
- panel(51,41,998,538,ink+'70',15);
- panel(53,43,994,534,'#0b1420',13);
- panel(72,62,298,498,'#090f1b',10);
- box(90,79,4,105,ink);
- words('夜班任務',107,103,23,ink);
- words('NIGHT 0'+(level+1),107,139,29,'#f1e9dd');
- words(levels[level].name,107,178,29,'#f5f0e6','left',244);
- glow(221,327,139,ink+'28');
- actor(false,221,437,211);
- box(91,466,260,1,ink+'40');
- words('方向鍵／搖桿移動',91,496,20,'#c4d5de','left',260);
- words('Shift 奔跑 · E 互動',91,531,19,'#c4d5de','left',260);
+ if(!guide.paper){
+  const p=document.createElement('canvas');
+  p.width=850;p.height=468;
+  const q=p.getContext('2d');
+  let seed=683;
+  const r=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 
- words('通關步驟',395,96,26,ink);
- for(let i=0;i<5;i++){
-  const y=114+i*76;
-  panel(394,y,630,67,'#151f2e',8);
-  panel(408,y+12,42,42,ink+'24',8);
-  words('0'+(i+1),429,y+39,21,ink,'center',42);
-  words(clues[level][i][0],466,y+27,23,'#f3f0e9','left',540);
-  words(clues[level][i][1],466,y+52,18,'#c7d5df','left',540);
+  q.beginPath();
+  q.moveTo(8,8);
+  for(let x=14;x<840;x+=12)q.lineTo(x,4+r()*5);
+  for(let y=12;y<457;y+=12)q.lineTo(842+r()*5,y);
+  for(let x=834;x>9;x-=12)q.lineTo(x,458+r()*6);
+  for(let y=452;y>12;y-=12)q.lineTo(4+r()*6,y);
+  q.closePath();
+  q.save();
+  q.clip();
+
+  const base=q.createLinearGradient(0,0,850,468);
+  base.addColorStop(0,'#bdb096');
+  base.addColorStop(.18,'#e2d7bd');
+  base.addColorStop(.62,'#e8ddc4');
+  base.addColorStop(1,'#c9b99b');
+  q.fillStyle=base;
+  q.fillRect(0,0,850,468);
+
+  // 老舊污漬
+  for(let i=0;i<70;i++){
+   const x=r()*850,y=r()*468,d=18+r()*84;
+   const s=q.createRadialGradient(x,y,0,x,y,d);
+   s.addColorStop(0,i%3?'#6d4c2730':'#fff7df65');
+   s.addColorStop(1,'#a88e6700');
+   q.fillStyle=s;
+   q.fillRect(x-d,y-d,d*2,d*2);
+  }
+
+  // 紙張纖維
+  for(let i=0;i<8500;i++){
+   q.fillStyle=i%3?'#694e2c16':'#fffdf22e';
+   q.fillRect(r()*850,r()*468,.5+r()*2,.5+r());
+  }
+
+  // 紙張摺痕
+  const fold=q.createLinearGradient(0,222,0,241);
+  fold.addColorStop(0,'#725b3800');
+  fold.addColorStop(.43,'#725b3822');
+  fold.addColorStop(.52,'#fff8de80');
+  fold.addColorStop(1,'#fff8de00');
+  q.fillStyle=fold;
+  q.fillRect(0,222,850,19);
+
+  q.strokeStyle='#6a533d45';
+  q.lineWidth=8;
+  q.stroke();
+  q.restore();
+  guide.paper=p;
  }
 
- pill(394,509,251,49,fromPause?'返回暫停':'返回選關',ink,false);
- pill(657,509,367,49,fromPause?'繼續遊戲':'開始夜班',ink,true);
+ g.save();
+ g.drawImage(art[7],0,500,1536,866,0,0,1100,620);
+ box(0,0,1100,620,'#03050ad9');
+
+ g.shadowColor='#000';
+ g.shadowBlur=28;
+ g.shadowOffsetY=9;
+ g.drawImage(guide.paper,125,23);
+ g.shadowBlur=0;
+ g.shadowOffsetY=0;
+
+ const write=(s,x,y,n,col='#302820',align='left',max=700)=>{
+  g.font='600 '+n+'px "Noto Serif CJK TC","Songti TC","PMingLiU",serif';
+  g.fillStyle=col;
+  g.textAlign=align;
+  g.fillText(s,x,y,max);
+ };
+
+ write('夜班交接紀錄',172,82,32);
+ write('第 '+(level+1)+' 夜・'+levels[level].name,
+  927,82,23,'#733b32','right',385);
+
+ box(172,102,755,1,'#69513d88');
+
+ for(let i=0;i<5;i++){
+  const y=140+i*66;
+  write(String(i+1).padStart(2,'0')+'.',
+   174,y,23,'#7e4135');
+  write(clues[level][i][0],224,y,25);
+  write(clues[level][i][1],
+   224,y+29,24,'#4a3a2d','left',696);
+ }
+
+ box(172,449,755,1,'#69513d55');
+
+ words('方向鍵／搖桿移動',
+  130,529,19,'#c8bba7','left',250);
+ words('Shift 奔跑 · E 互動',
+  130,551,17,'#c8bba7','left',250);
+
+ panel(394,509,251,49,'#8b796a',5);
+ panel(396,511,247,45,'#19191b',4);
+ words(fromPause?'返回暫停':'返回選關',
+  519.5,541,23,'#e0d3bd','center',231);
+
+ panel(657,509,367,49,'#d6c6a7',5);
+ words(fromPause?'繼續遊戲':'開始夜班',
+  840.5,541,23,'#362b21','center',347);
+
  g.restore();
 }
-
-const menu0=menu;
 const down0=c.onpointerdown;
 
 menu=function(){
