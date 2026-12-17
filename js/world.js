@@ -55,8 +55,8 @@ function action(){
  power=true;nextCut=level===2?clock+22:Infinity;hear(k,6);say('已送電 · 冷藏櫃解鎖');ring()
  }else if(v==='F'){
  if(served)return say('雪淋霜 · 本日售罄')
- if(!coins)return say('雪淋霜 · 請投入一枚雪鈴幣')
- coins--;served=true;energy=1;boost=clock+5;ring();hear(k,24)
+ if(coins<2)return say('雪◯霜 · 請投入兩枚雪◯幣')
+coins-=2;served=true;energy=1;boost=clock+5;ring();hear(k,24)
  say('小桃「……連霜淇淋也是妳？」',3)
  }else if(v==='M'){
  if(clock<cool){say('微波爐冷卻中');return}
