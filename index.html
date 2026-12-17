@@ -64,4 +64,142 @@ body > canvas {height:auto; max-width:100%;min-width:0}
 <script src="./js/main.js"></script><script src="./js/night-tickets.js"></script>
 <script src="./js/night-tickets.js"></script>
 <script src="./js/night063.js"></script>
+ <script>
+;(()=>{
+if(window.loveRules64)return;
+window.loveRules64=true;
+
+// 第一關：啤酒下移
+const rows=levels[0].rows;
+if(rows[1][1]==='C'&&rows[3][1]==='.'){
+ rows[1]=rows[1].slice(0,1)+'.'+rows[1].slice(2);
+ rows[3]=rows[3].slice(0,1)+'C'+rows[3].slice(2);
+}
+
+// 第三關、第四關通關條件
+let checked=false;
+const reset0=reset;
+reset=function(n){
+ const previous=grid;
+ reset0(n);
+ if(grid!==previous)checked=false;
+};
+
+const action0=action;
+action=function(){
+ if(mode!=='play'||hidden||camera>=0)return action0();
+ const k=near('SHMTVLFQYZ'),v=grid[k];
+
+ if(level===3&&v==='F'&&!served){
+  if(coins<2)return say('雪◯霜 · 請投入兩枚雪◯幣');
+  const balance=coins;
+  action0();
+  if(served)coins=balance-2;
+  return;
+ }
+
+ const result=action0();
+ if(level===2&&k===3*W+9&&v==='T'&&card&&power&&notice.startsWith('驗卡成功'))checked=true;
+ return result;
+};
+useBtn.onpointerdown=()=>action();
+
+const take0=take;
+take=function(){
+ if(level===2&&!checked&&grid[near('KABCO',.76)]==='B')
+  return say('菸櫃上鎖 · 請先到中央上方驗卡',.6);
+ return take0();
+};
+
+const near0=near;
+near=function(types,r){
+ const k=near0(types,r);
+ if(mode==='play'&&level===3&&types==='X'&&k>=0&&!served){
+  say('還沒取得雪◯霜 · 出口未解鎖',.6);
+  return -1;
+ }
+ return k;
+};
+
+// 更新價格與通關提示
+const label0=label;
+label=function(s,x,y,n,...args){
+ if(level===3&&typeof s==='string'){
+  s=s.replace(/雪[淋◯]霜 1 枚/g,'雪◯霜 2 枚');
+  if(y===587&&bag.length===3&&!served&&clock>=until&&!hidden&&camera<0)
+   s='請集齊兩枚雪◯幣 · 到二樓取得雪◯霜才能離開';
+ }
+ return label0(s,x,y,n,...args);
+};
+
+const device0=device;
+device=function(v,z){
+ if(level===3&&v==='X'&&!served){
+  panel(-9,4,62,34,'#09161d',3);
+  box(-8,5,60,2,'#ff7d78');
+  label('未解鎖',22,26,15,'#ff7d78');
+  box(-8,34,60,2,'#ff7d78');
+  return;
+ }
+ return device0(v,z);
+};
+
+const package0=packageIcon;
+packageIcon=function(i,x,y,s){
+ package0(i,x,y,s);
+ if(mode==='play'&&level===2&&i===1&&s===35&&!checked&&card){
+  box(27,24,17,19,'#642834');
+  label('鎖',35,39,14);
+ }
+};
+
+const draw0=draw;
+draw=function(){
+ draw0();
+ if(mode==='play'&&ready&&level===3){
+  panel(974,252,120,34,'#090e1cf2',6);
+  label(served?'✓ 已取雪◯霜':'必取雪◯霜',
+   1034,275,16,served?'#85dbc4':'#fff2ce');
+ }
+};
+
+// 第五關：防止背景音樂重疊
+const music0=musicState;
+musicState=function(){
+ if(!audio)return;
+ if(level!==4)return music0();
+
+ const wanted=mute||document.hidden?-1:
+  mode==='play'?1:mode==='win'?2:
+  ['title','select'].includes(mode)?0:-1;
+
+ score.forEach((cue,i)=>{
+  if(i!==wanted)silenceCue(cue,mode!=='pause');
+ });
+
+ if(wanted<0||!score[wanted].buffer){
+  activeCue=-1;
+  return;
+ }
+
+ const cue=score[wanted],now=audio.currentTime;
+ if(!cue.source){
+  cue.source=audio.createBufferSource();
+  cue.source.buffer=cue.buffer;
+  cue.source.loop=true;
+  cue.source.connect(cue.gain);
+  cue.start=now;
+  cue.source.start(0,cue.offset);
+ }
+
+ cue.gain.gain.cancelScheduledValues(now);
+ cue.gain.gain.setValueAtTime([.34,.26,.29][wanted],now);
+ cue.fadeEnd=0;
+ activeCue=wanted;
+};
+
+if(typeof document.addEventListener==='function')
+ document.addEventListener('visibilitychange',()=>musicState());
+})();
+</script>
 </body></html>
