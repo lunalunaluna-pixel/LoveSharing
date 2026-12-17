@@ -733,12 +733,24 @@ const menu0=menu;
 menu=function(){
  if(mode==='guide')return guide();
  menu0();
+
  if(mode==='pause'){
-  pill(324,510,452,52,'夜班任務說明',levels[level].color,false);
+  const ink=levels[level].color;
+
+  panel(309,432,482,137,'#0b1420',10);
+
+  pill(324,438,452,52,
+   '夜班任務說明',ink,false);
+
+  box(337,500,426,1,'#54647480');
+
+  pill(324,511,218,52,
+   '選擇夜班','#8495aa',false);
+
+  pill(558,511,218,52,
+   '返回標題','#8495aa',false);
  }
 };
-
-const down0=c.onpointerdown;
 c.onpointerdown=function(a){
  const b=c.getBoundingClientRect();
  const x=(a.clientX-b.left)*1100/b.width;
@@ -750,8 +762,19 @@ c.onpointerdown=function(a){
   }
   return;
  }
- if(mode==='pause'&&x>=324&&x<=776&&y>=510&&y<=562)
+if(mode==='pause'){
+ if(x>=324&&x<=776&&y>=438&&y<=490)
   return openGuide(true);
+
+ if(y>=511&&y<=563){
+  const b=c.getBoundingClientRect();
+  return down0.call(this,{
+   clientX:a.clientX,
+   clientY:b.top+470*b.height/620,
+   preventDefault:()=>a.preventDefault()
+  });
+ }
+}
  return down0.call(this,a);
 };
 
