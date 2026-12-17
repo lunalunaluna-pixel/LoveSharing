@@ -571,4 +571,36 @@ board=function(z){
 };
 })();
 </script>
+ <script>
+;(()=>{
+if(window.loveDoor67)return;
+window.loveDoor67=true;
+
+function touchingDoor(a){
+ if(!a)return false;
+ for(const dx of [-.22,.22])
+  for(const dy of [-.22,.22])
+   if(grid[cell({x:a.x+dx,y:a.y+dy,z:a.z})]==='D')
+    return true;
+ return false;
+}
+
+const tick=update;
+update=function(d){
+ if(mode!=='play'||level!==2||!power||
+    clock+d<nextCut||
+    (!touchingDoor(p)&&!touchingDoor(e)))
+  return tick(d);
+
+ const due=nextCut;
+ nextCut=Infinity;
+
+ try{return tick(d);}
+ finally{
+  if(level===2&&power&&nextCut===Infinity)
+   nextCut=due;
+ }
+};
+})();
+ </script>
 </body></html>
