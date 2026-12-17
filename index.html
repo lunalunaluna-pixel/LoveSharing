@@ -730,14 +730,19 @@ function guide(){
 }
 
 const menu0=menu;
+const down0=c.onpointerdown;
+
 menu=function(){
  if(mode==='guide')return guide();
+
  menu0();
 
  if(mode==='pause'){
   const ink=levels[level].color;
 
-  panel(309,432,482,137,'#0b1420',10);
+  g.save();
+
+  panel(309,432,482,140,'#0b1420',12);
 
   pill(324,438,452,52,
    '夜班任務說明',ink,false);
@@ -749,12 +754,16 @@ menu=function(){
 
   pill(558,511,218,52,
    '返回標題','#8495aa',false);
+
+  g.restore();
  }
 };
+
 c.onpointerdown=function(a){
  const b=c.getBoundingClientRect();
  const x=(a.clientX-b.left)*1100/b.width;
  const y=(a.clientY-b.top)*620/b.height;
+
  if(mode==='guide'){
   if(y>=509&&y<=558){
    if(x>=394&&x<=645)closeGuide(false);
@@ -762,23 +771,32 @@ c.onpointerdown=function(a){
   }
   return;
  }
-if(mode==='pause'){
- if(x>=324&&x<=776&&y>=438&&y<=490)
-  return openGuide(true);
 
- if(y>=511&&y<=563){
-  const b=c.getBoundingClientRect();
-  return down0.call(this,{
-   clientX:a.clientX,
-   clientY:b.top+470*b.height/620,
-   preventDefault:()=>a.preventDefault()
-  });
+ if(mode==='pause'){
+  if(x>=324&&x<=776&&y>=438&&y<=490)
+   return openGuide(true);
+
+  if(y>=511&&y<=563){
+   if(x>=324&&x<=542){
+    release();
+    mode='select';
+    musicState();
+    return;
+   }
+
+   if(x>=558&&x<=776){
+    release();
+    mode='title';
+    musicState();
+    return;
+   }
+  }
+
+  if(y>=432)return;
  }
-}
+
  return down0.call(this,a);
 };
-
-const key0=window.onkeydown;
 window.onkeydown=function(a){
  if(mode==='guide'){
   if(!a.repeat&&a.key==='Enter')closeGuide(true);
