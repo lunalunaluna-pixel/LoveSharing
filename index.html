@@ -808,4 +808,24 @@ window.onkeydown=function(a){
 };
 })();
  </script>
+ <script>
+;(()=>{
+ const canvas=document.querySelector('body > canvas');
+
+ canvas.addEventListener('pointerdown',function(e){
+  if(mode!=='title'||!ready)return;
+
+  const b=canvas.getBoundingClientRect();
+  const x=(e.clientX-b.left)*1100/b.width;
+  const y=(e.clientY-b.top)*620/b.height;
+
+  if(x>=385&&x<=715&&y>=425&&y<=525){
+   e.stopImmediatePropagation();
+   e.preventDefault();
+   mode='select';
+   try{beginAudio()}catch{}
+  }
+ },true);
+})();
+</script>
 </body></html>
