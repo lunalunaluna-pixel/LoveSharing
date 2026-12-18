@@ -923,4 +923,135 @@ window.onkeydown=function(a){
  };
 })();
 </script>
+ <script>
+;(()=>{
+ if(window.loveStory71)return;
+ window.loveStory71=true;
+
+ const stories=[
+ [
+ '最近店裡包裝袋跟集點卡換了新的吉祥物，叫作「雪◯兔」。奇怪的是，大家都不記得她是從哪裡來、何時出現的。',
+ '如果半夜看見她在店裡走動，請避開她。那不是？？？？？？'
+ ],
+ [
+ '今天所有的商品都換上了雪◯兔的圖案，連去冰補鮮奶都要加15塊錢。同事們卻堅稱規定原本就是這個樣子。',
+ '我開始懷疑，被改變的不是這間店，而是我們的？？？？？？？'
+ ],
+ [
+ '我在地下倉庫找到了以前情人節活動的商品包裝。上面◯醬旁邊的吉祥物根本不是雪◯兔，而是？？？？',
+ '她似乎正在抹去原本存在的一切，我不知道還有多少人記得以前的世界。'
+ ],
+ [
+ '店裡的霜淇淋名稱突然變成「雪◯霜」，同事說本來就叫這名字。聽說似乎還有其他商品要改名，熱狗、茶葉蛋、關東煮……',
+ '雪◯祭將在明晚舉行。據說屆時整座城市都會參與慶典，沒有人可以缺席。'
+ ],
+ [
+ '中央的聖誕樹是兩條時間線最後的交會點。只要在雪◯秀表演開始時點亮它，就還有機會回到原本的時間線。',
+ '但願妳還記得那個世界。'
+ ]
+ ];
+
+ let storyPage=0;
+ const originalGuide=guide;
+
+ function wrapStory(str,x,y,width){
+  let line='';
+  for(const ch of str){
+   if(g.measureText(line+ch).width>width&&line){
+    g.fillText(line,x,y);
+    y+=37;
+    line=ch;
+   }else{
+    line+=ch;
+   }
+  }
+  if(line){
+   g.fillText(line,x,y);
+   y+=37;
+  }
+  return y+22;
+ }
+
+ guide=function(){
+  originalGuide();
+  g.save();
+
+  if(storyPage===1){
+   if(originalGuide.paper){
+    g.drawImage(
+     originalGuide.paper,
+     45,87,760,338,
+     170,110,760,338
+    );
+   }else{
+    g.fillStyle='#dfd3b8';
+    g.fillRect(170,110,760,338);
+   }
+
+   g.textAlign='left';
+   g.textBaseline='alphabetic';
+   g.fillStyle='#733b32';
+   g.font='bold 28px "Noto Serif CJK TC","Songti TC","PMingLiU",serif';
+   g.fillText('留言：',174,150);
+
+   g.fillStyle='#403328';
+   g.font='24px "Noto Serif CJK TC","Songti TC","PMingLiU",serif';
+
+   let y=196;
+   for(const paragraph of stories[level]||[]){
+    y=wrapStory(paragraph,174,y,750);
+   }
+  }
+
+  g.textAlign='center';
+  g.textBaseline='middle';
+  g.font='bold 21px serif';
+  g.fillStyle='#584735';
+  g.fillText((storyPage+1)+'/2',550,471);
+
+  g.font='bold 30px serif';
+  g.fillStyle=storyPage===1?'#654634':'#b5a58b';
+  g.fillText('◀',470,471);
+
+  g.fillStyle=storyPage===0?'#654634':'#b5a58b';
+  g.fillText('▶',630,471);
+
+  g.restore();
+ };
+
+ const storyCanvas=c;
+
+ storyCanvas.addEventListener('pointerdown',function(e){
+  if(mode!=='guide'){
+   storyPage=0;
+   return;
+  }
+
+  const rect=storyCanvas.getBoundingClientRect();
+  const x=(e.clientX-rect.left)*1100/rect.width;
+  const y=(e.clientY-rect.top)*620/rect.height;
+
+  if(y>=449&&y<=495){
+   if(x>=430&&x<=510){
+    storyPage=0;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    return;
+   }
+
+   if(x>=590&&x<=670){
+    storyPage=1;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    return;
+   }
+  }
+
+  if(y>=509&&y<=558&&x>=394&&x<=1024){
+   storyPage=0;
+  }
+ },true);
+
+})();
+ </script>
 </body></html>
