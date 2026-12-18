@@ -990,16 +990,14 @@ const stories=[
  ]
 ];
 
-// 紙條墨水設定：加深對比、用較穩的粗體字族避免手機細字
 const INK={
- title:'#1d1510',
- sub:'#5d271e',
- num:'#6b2d22',
- body:'#241b15',
- muted:'#3b2e24',
- rule:'rgba(72,50,34,.45)',
- ui:'#4a3828',
- active:'#6e271d',
+ title:'#211812',
+ sub:'#632b22',
+ num:'#723226',
+ body:'#291f18',
+ muted:'#46382c',
+ ui:'#4f3d2e',
+ active:'#752b20',
  disabled:'rgba(92,76,60,.45)'
 };
 const PAPER_FONT='"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
@@ -1007,33 +1005,26 @@ const PAPER_FONT='"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
 let page=0;
 const menu0=menu,down0=c.onpointerdown,key0=window.onkeydown;
 
-function drawInk(s,x,y,size,color,align='left',weight=800,maxWidth){
+function drawInk(s,x,y,size,color,align='left',weight=600,maxWidth){
  g.save();
  g.font=`${weight} ${size}px ${PAPER_FONT}`;
  g.fillStyle=color;
  g.textAlign=align;
  g.textBaseline='alphabetic';
- g.lineWidth=Math.max(0.6,size*0.03);
- g.strokeStyle=color;
- if(maxWidth){
-  g.fillText(s,x,y,maxWidth);
-  g.strokeText(s,x,y,maxWidth);
- }else{
-  g.fillText(s,x,y);
-  g.strokeText(s,x,y);
- }
+ if(maxWidth)g.fillText(s,x,y,maxWidth);
+ else g.fillText(s,x,y);
  g.restore();
 }
 
 function drawStoryBody(){
- drawInk('留言：',174,152,29,INK.sub,'left',900);
+ drawInk('留言：',174,152,28,INK.sub,'left',700);
  let y=200;
  for(const paragraph of stories[level]||[]){
   let line='';
-  g.font=`800 25px ${PAPER_FONT}`;
+  g.font=`600 25px ${PAPER_FONT}`;
   for(const ch of paragraph){
    if(line&&g.measureText(line+ch).width>748){
-    drawInk(line,174,y,25,INK.body,'left',800);
+    drawInk(line,174,y,25,INK.body,'left',600);
     y+=38;
     line=ch;
    }else{
@@ -1041,7 +1032,7 @@ function drawStoryBody(){
    }
   }
   if(line){
-   drawInk(line,174,y,25,INK.body,'left',800);
+   drawInk(line,174,y,25,INK.body,'left',600);
    y+=38;
   }
   y+=20;
@@ -1051,9 +1042,9 @@ function drawStoryBody(){
 function drawPager(){
  g.save();
  g.textBaseline='middle';
- drawInk('‹ 上一頁',355,478,22,page?INK.active:INK.disabled,'center',800);
- drawInk(`${page+1} / 2`,550,478,21,INK.ui,'center',800);
- drawInk('下一頁 ›',745,478,22,page?INK.disabled:INK.active,'center',800);
+ drawInk('‹ 上一頁',355,478,22,page?INK.active:INK.disabled,'center',600);
+ drawInk(`${page+1} / 2`,550,478,21,INK.ui,'center',600);
+ drawInk('下一頁 ›',745,478,22,page?INK.disabled:INK.active,'center',600);
  g.restore();
 }
 
@@ -1073,17 +1064,17 @@ menu=function(){
  g.fillText=fill;
 
  g.save();
- drawInk('夜班交接紀錄',172,82,32,INK.title,'left',900);
+ drawInk('夜班交接紀錄',172,82,31,INK.title,'left',700);
  if(typeof levels!=='undefined'&&levels[level]){
-  drawInk(`第 ${level+1} 夜・${levels[level].name}`,927,82,23,INK.sub,'right',800,385);
+  drawInk(`第 ${level+1} 夜・${levels[level].name}`,927,82,22,INK.sub,'right',600,385);
  }
 
  if(page===0&&clues[level]){
   for(let i=0;i<5;i++){
    const y=140+i*66;
-   drawInk(`${String(i+1).padStart(2,'0')}.`,174,y,23,INK.num,'left',900);
-   drawInk(clues[level][i][0],224,y,25,INK.title,'left',900);
-   drawInk(clues[level][i][1],224,y+29,23,INK.muted,'left',700,696);
+   drawInk(`${String(i+1).padStart(2,'0')}.`,174,y,22,INK.num,'left',700);
+   drawInk(clues[level][i][0],224,y,24,INK.title,'left',700);
+   drawInk(clues[level][i][1],224,y+29,22,INK.muted,'left',500,696);
   }
  }else if(page===1){
   if(typeof guide==='function'&&guide.paper){
