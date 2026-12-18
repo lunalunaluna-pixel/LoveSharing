@@ -929,6 +929,44 @@ if(window.loveGuidePaperFix)return;
 if(typeof menu!=='function'||typeof c==='undefined'||typeof g==='undefined')return;
 window.loveGuidePaperFix=true;
 
+const clues=[
+ [
+  ['取得店員卡','前往左側拿卡，解鎖香菸櫃。'],
+  ['恢復電源','啟動右側的電閘，才能取得啤酒。'],
+  ['集齊三件商品','靠近杜◯斯、七◯香菸及◯灣啤酒即可拾取。'],
+  ['利用貨架與微波爐','微波爐會在三秒後發聲，引開雪◯兔。'],
+  ['從下方出口離開','避開紅色視線，保留體力用於逃跑。']
+ ],
+ [
+  ['拿卡與送電','左上方拿店員卡、左下方送電。'],
+  ['收集三枚雪◯幣','每枚五元，湊齊十五元。'],
+  ['補鮮奶','到左下方咖啡櫃檯互動，去冰補奶另收費。'],
+  ['集齊三件商品','微波免費，善用聲音與躲藏櫃。'],
+  ['前往下方出口','補鮮奶與商品都完成才能離開。']
+ ],
+ [
+  ['拿卡與啟動電閘','每次通電只維持十四秒。'],
+  ['中央上方驗卡','有電且持卡才可驗卡，驗完解鎖菸櫃。'],
+  ['中央下方解除門禁','驗卡後趁有電時再操作下方終端。'],
+  ['收集三件商品','穿越鐵門，到上方電閘可重新送電。'],
+  ['從下方出口離開','供電中斷時留意鐵門，謹慎規劃路線。']
+ ],
+ [
+  ['跨樓層取得商品','左上角唯一電梯；一樓取卡與杜◯斯。'],
+  ['接通甲、乙雙閘','一樓甲閘、二樓乙閘，限二十五秒連動。'],
+  ['兌換雪◯霜','兩層各一枚雪◯幣，到二樓冰淇淋機兌換。'],
+  ['取得二樓菸酒','啤酒須雙閘通電；小心廣播引來雪◯兔。'],
+  ['返回一樓出口','商品與雪◯霜都完成後才能下班。']
+ ],
+ [
+  ['雙閘限時連動','左上甲閘、右下乙閘，限二十五秒。'],
+  ['取卡、啟動舞台','雙閘完成後啟動舞台，迎接第一波追擊。'],
+  ['集齊三件商品','舞台啟動後才出現杜◯斯；菸需卡、酒需電。'],
+  ['前往中央聖誕樹點燈','全黑，只剩◯桃、聖誕樹與雪◯兔的紅色視線。'],
+  ['二十二秒內逃離','出口六秒後解鎖；憑記憶避開障礙物。']
+ ]
+];
+
 const stories=[
  [
   '最近店裡包裝袋跟集點卡換了新的吉祥物，叫作「雪◯兔」。奇怪的是，大家都不記得她是從哪裡來、何時出現的。',
@@ -975,7 +1013,6 @@ function drawInk(s,x,y,size,color,align='left',weight=800,maxWidth){
  g.fillStyle=color;
  g.textAlign=align;
  g.textBaseline='alphabetic';
- // 輕微描邊補強手機 Canvas 細字，不會糊成一團
  g.lineWidth=Math.max(0.6,size*0.03);
  g.strokeStyle=color;
  if(maxWidth){
@@ -1027,26 +1064,21 @@ menu=function(){
  }
 
  const fill=g.fillText;
- const stroke=g.strokeText;
- const fontDesc=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
-
- // 攔截原本 guide 裡偏淺、偏細的紙條文字，改由同一套深色墨水重畫
  g.fillText=function(s,x,y,...rest){
-  if(y>=60&&y<=455)return;
+  if(y>=60&&y<=485)return;
   return fill.call(this,s,x,y,...rest);
  };
 
  menu0.apply(this,arguments);
  g.fillText=fill;
 
- // 重畫紙條標題與分隔線底色補強
  g.save();
  drawInk('夜班交接紀錄',172,82,32,INK.title,'left',900);
  if(typeof levels!=='undefined'&&levels[level]){
   drawInk(`第 ${level+1} 夜・${levels[level].name}`,927,82,23,INK.sub,'right',800,385);
  }
 
- if(page===0&&typeof clues!=='undefined'&&clues[level]){
+ if(page===0&&clues[level]){
   for(let i=0;i<5;i++){
    const y=140+i*66;
    drawInk(`${String(i+1).padStart(2,'0')}.`,174,y,23,INK.num,'left',900);
@@ -1054,7 +1086,6 @@ menu=function(){
    drawInk(clues[level][i][1],224,y+29,23,INK.muted,'left',700,696);
   }
  }else if(page===1){
-  // 蓋掉第 1 頁殘留字跡後畫留言
   if(typeof guide==='function'&&guide.paper){
    g.drawImage(guide.paper,45,92,760,348,170,115,760,348);
   }
