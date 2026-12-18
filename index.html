@@ -1054,4 +1054,133 @@ window.onkeydown=function(a){
 
 })();
  </script>
+ 
+<script>
+;(()=>{
+ if(window.loveStory72)return;
+ if(typeof menu!=='function'||typeof c==='undefined'||typeof g==='undefined')return;
+ window.loveStory72=true;
+ const stories=[
+ [
+ '最近店裡包裝袋跟集點卡換了新的吉祥物，叫作「雪◯兔」。奇怪的是，大家都不記得她是從哪裡來、何時出現的。',
+ '如果半夜看見她在店裡走動，請避開她。那不是？？？？？？'
+ ],
+ [
+ '今天所有的商品都換上了雪◯兔的圖案，連去冰補鮮奶都要加15塊錢。同事們卻堅稱規定原本就是這個樣子。',
+ '我開始懷疑，被改變的不是這間店，而是我們的？？？？？？？'
+ ],
+ [
+ '我在地下倉庫找到了以前情人節活動的商品包裝。上面◯醬旁邊的吉祥物根本不是雪◯兔，而是？？？？',
+ '她似乎正在抹去原本存在的一切，我不知道還有多少人記得以前的世界。'
+ ],
+ [
+ '店裡的霜淇淋名稱突然變成「雪◯霜」，同事說本來就叫這名字。聽說似乎還有其他商品要改名，熱狗、茶葉蛋、關東煮……',
+ '雪◯祭將在明晚舉行。據說屆時整座城市都會參與慶典，沒有人可以缺席。'
+ ],
+ [
+ '中央的聖誕樹是兩條時間線最後的交會點。只要在雪◯秀表演開始時點亮它，就還有機會回到原本的時間線。',
+ '但願妳還記得那個世界。'
+ ]
+ ];
+ let page=0;
+ const menu0=menu,down0=c.onpointerdown,key0=window.onkeydown;
+ const font='"Noto Serif CJK TC","Songti TC","PMingLiU",serif';
+
+ function text(s,x,y,n,color,align='left'){
+  g.font='600 '+n+'px '+font;
+  g.fillStyle=color;
+  g.textAlign=align;
+  g.textBaseline='alphabetic';
+  g.fillText(s,x,y);
+ }
+
+ menu=function(){
+  if(mode!=='guide'){
+   page=0;
+   return menu0.apply(this,arguments);
+  }
+
+  if(page===1){
+   const fill=g.fillText;
+   try{
+    g.fillText=function(s,x,y,...rest){
+     if(y>=120&&y<=440)return;
+     return fill.call(this,s,x,y,...rest);
+    };
+    menu0.apply(this,arguments);
+   }finally{
+    g.fillText=fill;
+   }
+  }else menu0.apply(this,arguments);
+
+  g.save();
+
+  if(page===1){
+   text('留言：',174,150,28,'#733b32');
+   g.font='600 26px '+font;
+   let y=196;
+
+   for(const paragraph of stories[level]||[]){
+    let line='';
+    for(const ch of paragraph){
+     if(line&&g.measureText(line+ch).width>748){
+      text(line,174,y,26,'#403328');
+      y+=37;
+      line=ch;
+     }else line+=ch;
+    }
+    if(line){
+     text(line,174,y,26,'#403328');
+     y+=37;
+    }
+    y+=22;
+   }
+  }
+
+  text('‹ 上一頁',355,478,22,
+   page?'#733b32':'#a99b84','center');
+
+  text((page+1)+' / 2',550,478,20,
+   '#584735','center');
+
+  text('下一頁 ›',745,478,22,
+   page?'#a99b84':'#733b32','center');
+
+  g.restore();
+ };
+
+ c.onpointerdown=function(a){
+  if(mode==='guide'){
+   const b=c.getBoundingClientRect();
+   const x=(a.clientX-b.left)*1100/b.width;
+   const y=(a.clientY-b.top)*620/b.height;
+
+   if(y>=448&&y<=496){
+    if(x>=250&&x<=460)page=0;
+    else if(x>=640&&x<=850)page=1;
+    a.preventDefault?.();
+    return;
+   }
+  }
+
+  const result=down0.call(this,a);
+  if(mode!=='guide')page=0;
+  return result;
+ };
+
+ window.onkeydown=function(a){
+  if(mode==='guide'&&
+   (a.key==='ArrowLeft'||a.key==='ArrowRight')){
+   page=a.key==='ArrowRight'?1:0;
+   a.preventDefault?.();
+   return;
+  }
+
+  const result=key0.call(this,a);
+  if(mode!=='guide')page=0;
+  return result;
+ };
+})();
+</script>
+
 </body></html>
