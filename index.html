@@ -923,265 +923,173 @@ window.onkeydown=function(a){
  };
 })();
 </script>
- <script>
+<script>
 ;(()=>{
- if(window.loveStory71)return;
- window.loveStory71=true;
+if(window.loveGuidePaperFix)return;
+if(typeof menu!=='function'||typeof c==='undefined'||typeof g==='undefined')return;
+window.loveGuidePaperFix=true;
 
- const stories=[
+const stories=[
  [
- '最近店裡包裝袋跟集點卡換了新的吉祥物，叫作「雪◯兔」。奇怪的是，大家都不記得她是從哪裡來、何時出現的。',
- '如果半夜看見她在店裡走動，請避開她，她是☐☐☐☐'
+  '最近店裡包裝袋跟集點卡換了新的吉祥物，叫作「雪◯兔」。奇怪的是，大家都不記得她是從哪裡來、何時出現的。',
+  '如果半夜看見她在店裡走動，請避開她，因為她是▢▢▢▢'
  ],
  [
- '今天所有的商品都換上了雪◯兔的圖案，連去冰補鮮奶都要加15塊錢。同事們卻堅稱規定原本就是這個樣子。',
- '我開始懷疑，被改變的不是這間店，而是我們的☐☐☐☐'
+  '今天所有的商品都換上了雪◯兔的圖案，連去冰補鮮奶都要加15塊錢。同事們卻堅稱規定原本就是這個樣子。',
+  '我開始懷疑，被改變的不是這間店，而是我們的▢▢▢▢'
  ],
  [
- '我在地下倉庫找到了以前情人節活動的商品包裝。上面◯將旁邊的吉祥物根本不是雪◯兔，而是☐☐☐☐',
- '她似乎正在抹去原本存在的一切，我不知道還有多少人記得以前的世界，包含我自己……'
- ],'
+  '我在地下倉庫找到了以前情人節活動的商品包裝。上面◯將旁邊的吉祥物根本不是雪◯兔，而是▢▢▢▢',
+  '她似乎正在抹去原本存在的一切，我不知道還有多少人記得以前的世界，包含我自己……'
  ],
  [
- '店裡的霜淇淋名稱突然變成「雪◯霜」，同事們說本來就叫這名字。聽說似乎還有其他商品要改名，茶葉蛋、熱狗、關東煮……',
- '雪◯祭將在明晚舉行。據說屆時整座城市都會參與慶典，沒有人可以缺席。'
+  '店裡的霜淇淋名稱突然變成「雪◯霜」，同事說本來就叫這名字。似乎還有其他商品會改名，茶葉蛋、熱狗、關東煮……',
+  '雪◯祭將在明晚舉行。據說屆時整座城市都會參與慶典，沒有人可以缺席。'
  ],
  [
- '中央的聖誕樹是兩條時間線最後的交會點。只要在「雪◯秀」表演開始時點亮它，就還有機會回到原本的時間線。',
- '但願妳還記得那個世界………………'
+  '中央的聖誕樹是兩條時間線最後的交會點。只要在「雪◯秀」表演開始時點亮它，就還有機會回到原本的時間線。',
+  '但願妳還記得那個世界………………'
  ]
- ];
+];
 
- let storyPage=0;
- const originalGuide=guide;
+// 紙條墨水設定：加深對比、用較穩的粗體字族避免手機細字
+const INK={
+ title:'#1d1510',
+ sub:'#5d271e',
+ num:'#6b2d22',
+ body:'#241b15',
+ muted:'#3b2e24',
+ rule:'rgba(72,50,34,.45)',
+ ui:'#4a3828',
+ active:'#6e271d',
+ disabled:'rgba(92,76,60,.45)'
+};
+const PAPER_FONT='"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
 
- function wrapStory(str,x,y,width){
+let page=0;
+const menu0=menu,down0=c.onpointerdown,key0=window.onkeydown;
+
+function drawInk(s,x,y,size,color,align='left',weight=800,maxWidth){
+ g.save();
+ g.font=`${weight} ${size}px ${PAPER_FONT}`;
+ g.fillStyle=color;
+ g.textAlign=align;
+ g.textBaseline='alphabetic';
+ // 輕微描邊補強手機 Canvas 細字，不會糊成一團
+ g.lineWidth=Math.max(0.6,size*0.03);
+ g.strokeStyle=color;
+ if(maxWidth){
+  g.fillText(s,x,y,maxWidth);
+  g.strokeText(s,x,y,maxWidth);
+ }else{
+  g.fillText(s,x,y);
+  g.strokeText(s,x,y);
+ }
+ g.restore();
+}
+
+function drawStoryBody(){
+ drawInk('留言：',174,152,29,INK.sub,'left',900);
+ let y=200;
+ for(const paragraph of stories[level]||[]){
   let line='';
-  for(const ch of str){
-   if(g.measureText(line+ch).width>width&&line){
-    g.fillText(line,x,y);
-    y+=37;
+  g.font=`800 25px ${PAPER_FONT}`;
+  for(const ch of paragraph){
+   if(line&&g.measureText(line+ch).width>748){
+    drawInk(line,174,y,25,INK.body,'left',800);
+    y+=38;
     line=ch;
    }else{
     line+=ch;
    }
   }
   if(line){
-   g.fillText(line,x,y);
-   y+=37;
+   drawInk(line,174,y,25,INK.body,'left',800);
+   y+=38;
   }
-  return y+22;
+  y+=20;
+ }
+}
+
+function drawPager(){
+ g.save();
+ g.textBaseline='middle';
+ drawInk('‹ 上一頁',355,478,22,page?INK.active:INK.disabled,'center',800);
+ drawInk(`${page+1} / 2`,550,478,21,INK.ui,'center',800);
+ drawInk('下一頁 ›',745,478,22,page?INK.disabled:INK.active,'center',800);
+ g.restore();
+}
+
+menu=function(){
+ if(mode!=='guide'){
+  page=0;
+  return menu0.apply(this,arguments);
  }
 
- guide=function(){
-  originalGuide();
-  g.save();
+ const fill=g.fillText;
+ const stroke=g.strokeText;
+ const fontDesc=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
 
-  if(storyPage===1){
-   if(originalGuide.paper){
-    g.drawImage(
-     originalGuide.paper,
-     45,87,760,338,
-     170,110,760,338
-    );
-   }else{
-    g.fillStyle='#dfd3b8';
-    g.fillRect(170,110,760,338);
-   }
-
-   g.textAlign='left';
-   g.textBaseline='alphabetic';
-   g.fillStyle='#733b32';
-   g.font='bold 28px "Noto Serif CJK TC","Songti TC","PMingLiU",serif';
-   g.fillText('留言：',174,150);
-
-   g.fillStyle='#403328';
-   g.font='24px "Noto Serif CJK TC","Songti TC","PMingLiU",serif';
-
-   let y=196;
-   for(const paragraph of stories[level]||[]){
-    y=wrapStory(paragraph,174,y,750);
-   }
-  }
-
-  g.textAlign='center';
-  g.textBaseline='middle';
-  g.font='bold 21px serif';
-  g.fillStyle='#584735';
-  g.fillText((storyPage+1)+'/2',550,471);
-
-  g.font='bold 30px serif';
-  g.fillStyle=storyPage===1?'#654634':'#b5a58b';
-  g.fillText('◀',470,471);
-
-  g.fillStyle=storyPage===0?'#654634':'#b5a58b';
-  g.fillText('▶',630,471);
-
-  g.restore();
+ // 攔截原本 guide 裡偏淺、偏細的紙條文字，改由同一套深色墨水重畫
+ g.fillText=function(s,x,y,...rest){
+  if(y>=60&&y<=455)return;
+  return fill.call(this,s,x,y,...rest);
  };
 
- const storyCanvas=c;
+ menu0.apply(this,arguments);
+ g.fillText=fill;
 
- storyCanvas.addEventListener('pointerdown',function(e){
-  if(mode!=='guide'){
-   storyPage=0;
-   return;
-  }
-
-  const rect=storyCanvas.getBoundingClientRect();
-  const x=(e.clientX-rect.left)*1100/rect.width;
-  const y=(e.clientY-rect.top)*620/rect.height;
-
-  if(y>=449&&y<=495){
-   if(x>=430&&x<=510){
-    storyPage=0;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    return;
-   }
-
-   if(x>=590&&x<=670){
-    storyPage=1;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    return;
-   }
-  }
-
-  if(y>=509&&y<=558&&x>=394&&x<=1024){
-   storyPage=0;
-  }
- },true);
-
-})();
- </script>
- 
-<script>
-;(()=>{
- if(window.loveStory72)return;
- if(typeof menu!=='function'||typeof c==='undefined'||typeof g==='undefined')return;
- window.loveStory72=true;
- const stories=[
- [
- '最近店裡包裝袋跟集點卡換了新的吉祥物，叫作「雪◯兔」。奇怪的是，大家都不記得她是從哪裡來、何時出現的。',
- '如果半夜看見她在店裡走動，請避開她，因為她是▢▢▢▢'
- ],
- [
- '今天所有的商品都換上了雪◯兔的圖案，連去冰補鮮奶都要加15塊錢。同事們卻堅稱規定原本就是這個樣子。',
- '我開始懷疑，被改變的不是這間店，而是我們的▢▢▢▢'
- ],
- [
- '我在地下倉庫找到了以前情人節活動的商品包裝。上面◯將旁邊的吉祥物根本不是雪◯兔，而是▢▢▢▢',
- '她似乎正在抹去原本存在的一切，我不知道還有多少人記得以前的世界，包含我自己……'
- ],
- [
- '店裡的霜淇淋名稱突然變成「雪◯霜」，同事說本來就叫這名字。似乎還有其他商品會改名，茶葉蛋、熱狗、關東煮……',
- '雪◯祭將在明晚舉行。據說屆時整座城市都會參與慶典，沒有人可以缺席。'
- ],
- [
- '中央的聖誕樹是兩條時間線最後的交會點。只要在「雪◯秀」表演開始時點亮它，就還有機會回到原本的時間線。',
- '但願妳還記得那個世界………………'
- ]
- ];
- let page=0;
- const menu0=menu,down0=c.onpointerdown,key0=window.onkeydown;
- const font='"Noto Serif CJK TC","Songti TC","PMingLiU",serif';
-
- function text(s,x,y,n,color,align='left'){
-  g.font='600 '+n+'px '+font;
-  g.fillStyle=color;
-  g.textAlign=align;
-  g.textBaseline='alphabetic';
-  g.fillText(s,x,y);
+ // 重畫紙條標題與分隔線底色補強
+ g.save();
+ drawInk('夜班交接紀錄',172,82,32,INK.title,'left',900);
+ if(typeof levels!=='undefined'&&levels[level]){
+  drawInk(`第 ${level+1} 夜・${levels[level].name}`,927,82,23,INK.sub,'right',800,385);
  }
 
- menu=function(){
-  if(mode!=='guide'){
-   page=0;
-   return menu0.apply(this,arguments);
+ if(page===0&&typeof clues!=='undefined'&&clues[level]){
+  for(let i=0;i<5;i++){
+   const y=140+i*66;
+   drawInk(`${String(i+1).padStart(2,'0')}.`,174,y,23,INK.num,'left',900);
+   drawInk(clues[level][i][0],224,y,25,INK.title,'left',900);
+   drawInk(clues[level][i][1],224,y+29,23,INK.muted,'left',700,696);
   }
-
-  if(page===1){
-   const fill=g.fillText;
-   try{
-    g.fillText=function(s,x,y,...rest){
-     if(y>=120&&y<=440)return;
-     return fill.call(this,s,x,y,...rest);
-    };
-    menu0.apply(this,arguments);
-   }finally{
-    g.fillText=fill;
-   }
-  }else menu0.apply(this,arguments);
-
-  g.save();
-
-  if(page===1){
-   text('留言：',174,150,28,'#733b32');
-   g.font='600 26px '+font;
-   let y=196;
-
-   for(const paragraph of stories[level]||[]){
-    let line='';
-    for(const ch of paragraph){
-     if(line&&g.measureText(line+ch).width>748){
-      text(line,174,y,26,'#403328');
-      y+=37;
-      line=ch;
-     }else line+=ch;
-    }
-    if(line){
-     text(line,174,y,26,'#403328');
-     y+=37;
-    }
-    y+=22;
-   }
+ }else if(page===1){
+  // 蓋掉第 1 頁殘留字跡後畫留言
+  if(typeof guide==='function'&&guide.paper){
+   g.drawImage(guide.paper,45,92,760,348,170,115,760,348);
   }
+  drawStoryBody();
+ }
 
-  text('‹ 上一頁',355,478,22,
-   page?'#733b32':'#a99b84','center');
+ drawPager();
+ g.restore();
+};
 
-  text((page+1)+' / 2',550,478,20,
-   '#584735','center');
-
-  text('下一頁 ›',745,478,22,
-   page?'#a99b84':'#733b32','center');
-
-  g.restore();
- };
-
- c.onpointerdown=function(a){
-  if(mode==='guide'){
-   const b=c.getBoundingClientRect();
-   const x=(a.clientX-b.left)*1100/b.width;
-   const y=(a.clientY-b.top)*620/b.height;
-
-   if(y>=448&&y<=496){
-    if(x>=250&&x<=460)page=0;
-    else if(x>=640&&x<=850)page=1;
-    a.preventDefault?.();
-    return;
-   }
+c.onpointerdown=function(a){
+ if(mode==='guide'){
+  const b=c.getBoundingClientRect();
+  const x=(a.clientX-b.left)*1100/b.width;
+  const y=(a.clientY-b.top)*620/b.height;
+  if(y>=448&&y<=496){
+   if(x>=250&&x<=460){page=0;a.preventDefault?.();return;}
+   if(x>=640&&x<=850){page=1;a.preventDefault?.();return;}
   }
+ }
+ const res=down0.call(this,a);
+ if(mode!=='guide')page=0;
+ return res;
+};
 
-  const result=down0.call(this,a);
-  if(mode!=='guide')page=0;
-  return result;
- };
-
- window.onkeydown=function(a){
-  if(mode==='guide'&&
-   (a.key==='ArrowLeft'||a.key==='ArrowRight')){
-   page=a.key==='ArrowRight'?1:0;
-   a.preventDefault?.();
-   return;
-  }
-
-  const result=key0.call(this,a);
-  if(mode!=='guide')page=0;
-  return result;
- };
+window.onkeydown=function(a){
+ if(mode==='guide'&&(a.key==='ArrowLeft'||a.key==='ArrowRight')){
+  page=a.key==='ArrowRight'?1:0;
+  a.preventDefault?.();
+  return;
+ }
+ const res=key0.call(this,a);
+ if(mode!=='guide')page=0;
+ return res;
+};
 })();
 </script>
-
 </body></html>
