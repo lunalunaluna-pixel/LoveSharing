@@ -1114,4 +1114,111 @@ window.onkeydown=function(a){
 };
 })();
 </script>
+ 
+<script>
+;(()=>{
+ if(window.loveMap73)return;
+ const a=levels[2].rows,b=levels[3].rows;
+ const old=3*W+9,dest=7*W+17;
+
+ if(a[3][9]!=='T'||a[7][17]!=='H'||b[0][17]!=='.')return;
+ window.loveMap73=true;
+
+ function put(rows,x,y,v){
+  rows[y]=rows[y].slice(0,x)+v+rows[y].slice(x+1);
+ }
+
+ put(a,9,3,'.');
+ put(a,17,7,'T');
+ put(b,17,0,'M');
+
+ const rename=s=>typeof s==='string'?s
+  .replace(/中央上方驗卡|上方驗卡/g,'右下角驗卡')
+  .replace(/送電後到中央操作門禁/g,'送電後到右下角驗卡'):s;
+
+ const say0=say;
+ say=function(s,...args){
+  return say0(rename(s),...args);
+ };
+
+ function withScan(fn){
+  const near0=near,hear0=hear;
+  const saved=grid[old];
+  grid[old]='T';
+
+  near=function(types,r){
+   if(types.includes('T'))return old;
+   return near0(types,r);
+  };
+
+  hear=function(k,r){
+   return hear0(k===old?dest:k,r);
+  };
+
+  try{return fn()}
+  finally{
+   grid[old]=saved;
+   near=near0;
+   hear=hear0;
+  }
+ }
+
+ const action0=action;
+ action=function(){
+  if(level===2&&mode==='play'&&!hidden&&camera<0&&
+     near('SHMTVLFQYZ')===dest)
+   return withScan(()=>action0());
+  return action0();
+ };
+
+ useBtn.onpointerdown=()=>action();
+
+ const touch0=touchControl;
+ touchControl=function(btn,k,t,...args){
+  if(level===2&&mode==='play'&&btn===useBtn&&k==='T'&&
+     near('SHMTVLFQYZ')===dest)
+   return withScan(()=>touch0(btn,k,'驗卡',...args));
+  return touch0(btn,k,t,...args);
+ };
+
+ const board0=board;
+ board=function(z){
+  if(level!==2||z!==0)return board0(z);
+
+  const ctx=g,translate=ctx.translate;
+  grid[old]='T';
+  grid[dest]='.';
+
+  let moved=false;
+  ctx.translate=function(x,y){
+   if(!moved&&x===9*44&&y===3*44){
+    moved=true;
+    return translate.call(this,17*44,7*44);
+   }
+   return translate.call(this,x,y);
+  };
+
+  try{return board0(z)}
+  finally{
+   ctx.translate=translate;
+   grid[old]='.';
+   grid[dest]='T';
+  }
+ };
+
+ const draw0=draw;
+ draw=function(){
+  if(level!==2)return draw0();
+
+  const ctx=g,fill=ctx.fillText;
+  ctx.fillText=function(s,...args){
+   return fill.call(this,rename(s),...args);
+  };
+
+  try{return draw0()}
+  finally{ctx.fillText=fill}
+ };
+})();
+</script>
+
 </body></html>
