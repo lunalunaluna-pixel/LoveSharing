@@ -2021,4 +2021,527 @@ window.LSskin9=true
 
 })()
  </script>
+ <script>
+;(()=>{
+if(window.LSskin92)return
+
+const gold='#f5ce88'
+const mint='#96eed4'
+const pink='#ff94ad'
+const dark='#101827'
+
+/* 中文字型統一 */
+
+const sans=
+ 'NightSans,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif'
+
+const serif=
+ 'NightSerif,"Songti TC","Noto Serif TC",serif'
+
+const style=document.createElement('style')
+
+style.textContent=
+ 'nav button,#error{font-family:'+
+ sans+
+ '!important;letter-spacing:.05em}'
+
+document.head.append(style)
+
+/* 20個成就專屬向量圖示 */
+
+const icons=[
+
+/* 01 深夜打工人 */
+'M2 9L5 3H19L22 9V11H2Z M4 11V21H20V11M9 21V15H15V21M8 4L7 10M16 4L17 10',
+
+/* 02 連這都要收錢？ */
+'M5 7H19L17 21H7Z M3 7V4H21V7Z M9 14a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+
+/* 03 地下的秘密 */
+'M2 8L12 2L22 8V21H2Z M6 21V10H18V21M6 14H18M6 17H18',
+
+/* 04 打烊後的百貨公司 */
+'M3 21V3H21V21Z M6 21V10H18V21M12 10V21M9 7L12 5L15 7',
+
+/* 05 不再分享 */
+'M3 20L12 3L21 20Z M12 3V21 M3 15H21 M7 10H17',
+
+/* 06 安靜的客人 */
+'M4 4L20 20M4 10H7L13 5V9M13 14V19L7 14H4Z M17 6Q21 9 19 13',
+
+/* 07 微波專家 */
+'M2 5H22V19H2Z M5 8H15V16H5Z M18 9H19M18 13H19M5 21H7M17 21H19',
+
+/* 08 她沒看見我 */
+'M2 12Q12 -1 22 12Q12 25 2 12ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M3 3L21 21',
+
+/* 09 躲貓貓 */
+'M5 2H19V22H5Z M9 6H15M9 9H15M15 14V17',
+
+/* 10 用電高手 */
+'M14 2L4 14H11L9 22L20 9H13Z',
+
+/* 11 雪◯霜受害者 */
+'M6 12H18L12 22Z M6 12Q2 8 8 7Q7 4 12 2Q12 6 16 6Q22 8 18 12M8 8H15',
+
+/* 12 電梯驚魂 */
+'M3 10L7 5L11 10M7 5V19 M13 14L17 19L21 14M17 19V5',
+
+/* 13 黑暗中的記憶 */
+'M17 3A9 9 0 1 0 21 16Q8 18 17 3Z M6 3V7M4 5H8',
+
+/* 14 前任店員的遺言 */
+'M5 2H15L20 7V22H5Z M15 2V8H20M9 11H16M9 15H16M9 19H13',
+
+/* 15 模範夜班店員 */
+'M2 6L7 11L12 3L17 11L22 6L19 18H5Z M6 21H18',
+
+/* 16 愛得太沉重 */
+'M12 21L3 12C-2 4 8 1 12 8C16 1 26 4 21 12Z M13 7L10 12L14 13L11 19',
+
+/* 17 我只是來買東西的 */
+'M4 9H20L21 21H3Z M8 10V6A4 4 0 0 1 16 6V10M8 15H16',
+
+/* 18 拒絕分享 */
+'M4 6H20V18H4Z M7 10H12M16 10V14M2 2L22 22',
+
+/* 19 最後一秒 */
+'M3 13a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 8V13L16 15M9 1H15',
+
+/* 20 時間線的倖存者 */
+'M2 12C2 2 10 7 12 12S22 22 22 12S14 2 12 12S2 22 2 12',
+
+/* 隱藏成就鎖頭 */
+'M5 10H19V21H5Z M8 10V7A4 4 0 0 1 16 7V10M12 14V17'
+
+].map(s=>new Path2D(s))
+
+const names9=[
+'深夜打工人',
+'連這都要收錢？',
+'地下的秘密',
+'打烊後的百貨公司',
+'不再分享',
+'安靜的客人',
+'微波專家',
+'她沒看見我',
+'躲貓貓',
+'用電高手',
+'雪◯霜受害者',
+'電梯驚魂',
+'黑暗中的記憶',
+'前任店員的遺言',
+'模範夜班店員',
+'愛得太沉重',
+'我只是來買東西的',
+'拒絕分享',
+'最後一秒',
+'時間線的倖存者'
+]
+
+/* 成就繪製與字型處理 */
+
+const draw0=draw
+
+draw=function(...args){
+
+ const f=g.fillText
+
+ let row=-1
+ let won=false
+
+ g.fillText=function(s,x,y,...a){
+
+  if(
+   (mode==='title'||mode==='win')&&
+   x===174&&
+   (s==='✓'||s==='—')
+  ){
+
+   row=y
+   won=s==='✓'
+
+   return
+  }
+
+  if(x===355&&y===row){
+
+   const i=names9.indexOf(s)
+
+   this.save()
+
+   this.translate(162,y-12)
+
+   this.strokeStyle=
+    won?gold:'#90a4b4'
+
+   this.lineWidth=1.8
+
+   this.lineCap='round'
+   this.lineJoin='round'
+
+   this.stroke(
+    icons[i<0?20:i]
+   )
+
+   this.restore()
+
+   if(won){
+    oval(
+     190,y+14,
+     3,3,mint
+    )
+   }
+
+   row=-1
+  }
+
+  const old=this.font
+
+  const n=parseFloat(
+   old.match(/[.0-9]+px/)?.[0]
+  )
+
+  if(
+   n&&
+   typeof s==='string'&&
+   /[一-龥]/.test(s)
+  ){
+   this.font=
+    '700 '+n+'px '+
+    (n>=30?serif:sans)
+  }
+
+  try{
+   return f.call(
+    this,s,x,y,...a
+   )
+  }finally{
+   this.font=old
+  }
+ }
+
+ try{
+  return draw0.apply(this,args)
+ }finally{
+  g.fillText=f
+ }
+}
+
+/* 設施美術重製 */
+
+const L=label
+
+function shape(d,f){
+ g.fillStyle=f
+ g.fill(new Path2D(d))
+}
+
+label=function(s,x,y,n,c,...args){
+
+ if(
+  mode==='play'&&
+  x===22&&
+  (y===41||y===42)
+ ){
+
+  g.save()
+
+  try{
+
+   const metal=ramp(
+    4,0,40,0,
+    '#516579',
+    '#d2dce1',
+    '#617184'
+   )
+
+   const lamp=c||gold
+
+   const plate=()=>{
+
+    panel(
+     3,-3,38,30,
+     dark,4
+    )
+
+    panel(
+     5,-1,34,27,
+     metal,3
+    )
+
+    box(
+     7,1,30,23,
+     dark
+    )
+   }
+
+   /* 第二夜 白杯補鮮奶 */
+
+   if(
+    ['補奶','滿杯'].includes(s)
+   ){
+
+    panel(
+     1,-8,42,35,
+     '#172e2b',5
+    )
+
+    box(
+     4,-5,36,2,
+     mint
+    )
+
+    shape(
+     'M10 3H34L31 25H13Z',
+     '#fff9e9'
+    )
+
+    panel(
+     8,-1,28,5,
+     '#f9f5ec',2
+    )
+
+    oval(
+     22,14,
+     7,7,
+     '#007452'
+    )
+   }
+
+   /* 第四夜 雪◯霜機 */
+
+   else if(
+    ['雪◯霜','售罄','雪淋霜'].includes(s)
+   ){
+
+    plate()
+
+    box(
+     7,1,30,6,
+     '#392a41'
+    )
+
+    for(let i of [11,17,33]){
+     oval(
+      i,4,
+      1.5,1.5,
+      i===33?lamp:pink
+     )
+    }
+
+    box(
+     19,5,6,5,
+     '#dce8eb'
+    )
+
+    line(
+     25,7,
+     30,12,
+     gold,2
+    )
+
+    shape(
+     'M16 18H28L22 26Z',
+     gold
+    )
+
+    for(let j=0;j<3;j++){
+     oval(
+      22+j%2,
+      18-j*3,
+      7-j*2,2.3,
+      j===1?pink:'#fff5dd'
+     )
+    }
+   }
+
+   /* 第三夜 驗卡及門禁 */
+
+   else if(
+    ['驗卡','已驗','門禁','已開'].includes(s)&&
+    level===2
+   ){
+
+    plate()
+
+    panel(
+     10,3,
+     24,13,
+     lamp,2
+    )
+
+    box(
+     10,6,
+     24,3,
+     dark
+    )
+
+    box(
+     13,11,
+     6,3,
+     '#ffeeaf'
+    )
+
+    box(
+     12,19,
+     20,2,
+     lamp
+    )
+   }
+
+   /* 監視器 */
+
+   else if(s==='監控'){
+
+    plate()
+
+    box(
+     9,3,
+     26,18,
+     '#225456'
+    )
+
+    for(let j=4;j<21;j+=4){
+
+     box(
+      9,j,
+      26,1,
+      '#80fff544'
+     )
+    }
+
+    oval(
+     22,12,
+     7,5,
+     mint
+    )
+
+    oval(
+     22,12,
+     3,4,
+     dark
+    )
+
+    oval(
+     32,6,
+     2,2,
+     pink
+    )
+   }
+
+   /* 電源與甲乙電閘 */
+
+   else if(
+    s==='電源'||
+    s==='甲閘'||
+    s==='乙閘'
+   ){
+
+    const ink=
+     s==='電源'?
+     (power?mint:gold):
+     lamp
+
+    for(let j=0;j<5;j++){
+
+     line(
+      7+j*6,24,
+      10+j*6,21,
+      ink,2
+     )
+    }
+
+    glow(
+     32,6,7,
+     ink+'66'
+    )
+
+    oval(
+     32,6,
+     2,2,
+     ink
+    )
+   }
+
+   /* 第三夜 鐵門 */
+
+   else if(s==='鐵門'){
+
+    for(let j=6;j<25;j+=5){
+
+     box(
+      7,j,
+      30,2,
+      metal
+     )
+    }
+
+    box(
+     7,2,
+     30,2,
+     pink
+    )
+   }
+
+   /* 第五夜 雪◯秀舞台 */
+
+   else if(
+    level===4&&
+    s==='舞台'
+   ){
+
+    for(let j=0;j<5;j++){
+
+     oval(
+      6+8*j,-4,
+      1.6,1.6,
+      j%2?pink:gold
+     )
+    }
+   }
+
+  }finally{
+   g.restore()
+  }
+ }
+
+ return L.call(
+  this,s,x,y,n,c,...args
+ )
+}
+
+/* 聖誕樹彩燈 */
+
+const dev=device
+
+device=function(v,z){
+
+ const out=dev.call(this,v,z)
+
+ if(v==='Y'&&level===4){
+
+  g.save()
+
+  for(let i=0;i<7;i++){
+
+   const k=i%2?pink:gold
+
+   oval(
+    9+i*4,
+    11+Math.sin(i*.52)*5,
+    1.7,1.7,k
+   )
+  }
+
+  g.restore()
+ }
+
+ return out
+}
+
+window.LSskin92=true
+
+})()
+        </script>
 </body></html>
