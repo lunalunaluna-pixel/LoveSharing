@@ -1594,4 +1594,431 @@ window.addEventListener('keydown',input,true)
 
 })()
  </script>
+ <script>
+;(()=>{
+if(window.LSskin9)return
+
+const P=panel,D=device,F=menu
+const B=background
+
+background=function(z){
+ B.call(this,z)
+
+ if(level===4&&isFinite(deadline))return
+
+ const a=g.createRadialGradient(
+  418,240,120,418,240,485
+ )
+
+ a.addColorStop(0,colors[level]+"12")
+ a.addColorStop(1,"#03071466")
+
+ box(0,0,836,484,a)
+}
+
+const gold='#ebce98'
+const mint='#99e4d0'
+const rose='#ff9dad'
+
+const colors=[
+ mint,
+ '#ffcc91',
+ '#ff987c',
+ '#c6b5ff',
+ rose
+]
+
+function frame(x,y,w,h,c){
+ g.strokeStyle=c+'70'
+ g.lineWidth=1
+
+ g.strokeRect(
+  x+.5,y+.5,w-1,h-1
+ )
+
+ for(let a of [x,x+w])
+ for(let b of [y,y+h]){
+  box(
+   a,b,
+   a===x?13:-13,
+   b===y?2:-2,c
+  )
+  box(
+   a,b,
+   a===x?2:-2,
+   b===y?9:-9,c
+  )
+ }
+}
+
+/* 統一選單、成就與結算介面 */
+
+panel=function(x,y,w,h,f,r){
+
+ const list=
+  w===840&&h===56&&x===130
+
+ const archive=
+  w===920&&h===536
+
+ const btn=
+  (w===270&&h===64&&x===22)||
+  (w===252&&h===55&&y===503)
+
+ const pause=
+  mode==='pause'&&
+  w>=210&&w<=452&&
+  h>=45&&h<=68
+
+ const result=
+  ['win','lost','timeout'].includes(mode)&&
+  x===104&&w===512
+
+ if(!(list||archive||btn||pause||result))
+  return P.apply(this,arguments)
+
+ g.save()
+
+ try{
+
+  const ink=
+   mode==='lost'||mode==='timeout'?
+   rose:
+   pause?colors[level]:gold
+
+  if(archive||list||btn)
+   f=ramp(
+    x,y,x+w,y+h,
+    archive?'#242433':'#263441',
+    archive?'#090f19':'#111926'
+   )
+
+  P(x,y,w,h,f,3)
+
+  if(list){
+
+   oval(
+    x+44,y+28,
+    20,20,
+    "#111923"
+   )
+
+   g.strokeStyle=gold+"88"
+   g.lineWidth=1
+
+   g.beginPath()
+   g.arc(
+    x+44,y+28,
+    20,0,Math.PI*2
+   )
+   g.stroke()
+
+   box(
+    x,y+7,
+    2,h-14,
+    gold+'99'
+   )
+
+   box(
+    x+70,y+12,
+    1,h-24,
+    gold+'42'
+   )
+
+  }else{
+   frame(
+    x+2,y+2,
+    w-4,h-4,
+    ink
+   )
+  }
+
+ }finally{
+  g.restore()
+ }
+}
+
+/* 標題與暫停畫面 */
+
+menu=function(...args){
+
+ const v=F.apply(this,args)
+
+ if(!ready)return v
+
+ g.save()
+
+ try{
+
+  if(mode==='pause'){
+   frame(
+    280,56,
+    540,536,
+    gold
+   )
+  }
+
+  if(mode==='title'){
+
+   const a=g.createRadialGradient(
+    550,320,290,
+    550,320,630
+   )
+
+   a.addColorStop(0,'#05071400')
+   a.addColorStop(1,'#03051199')
+
+   box(0,0,1100,620,a)
+
+   for(let i=0;i<22;i++){
+
+    const y=
+     (i*97+performance.now()*.009)%580+20
+
+    oval(
+     35+i*313%1030,
+     y,
+     1.3,1.3,
+     '#ffe8b785'
+    )
+   }
+  }
+
+ }finally{
+  g.restore()
+ }
+
+ return v
+}
+
+/* 設施美術重製 */
+
+device=function(v,z){
+
+ if(!['M','L','H'].includes(v))
+  return D.apply(this,arguments)
+
+ g.save()
+
+ try{
+
+  const metal=(x,y,w,h)=>
+   box(
+    x,y,w,h,
+    ramp(
+     x,y,x+w,y,
+     '#37485b',
+     '#afbdc5',
+     '#526175'
+    )
+   )
+
+  oval(
+   22,36,
+   21,5,
+   '#02061099'
+  )
+
+  /* 電梯 */
+
+  if(v==='L'){
+
+   P(
+    0,-5,
+    44,49,
+    '#101626',3
+   )
+
+   metal(2,-3,40,45)
+
+   box(
+    5,0,
+    34,12,
+    '#0a101a'
+   )
+
+   label(
+    z?'▼ 1F':'▲ 2F',
+    22,10,11,gold
+   )
+
+   box(
+    4,13,
+    33,27,
+    '#0b1221'
+   )
+
+   for(let x of [5,21]){
+    metal(x,14,15,25)
+   }
+
+   box(
+    37,19,
+    4,12,
+    '#15202a'
+   )
+
+   oval(
+    39,22,
+    1.5,1.5,
+    mint
+   )
+
+   box(
+    3,40,
+    38,2,
+    gold
+   )
+
+   return
+  }
+
+  /* 躲藏櫃 */
+
+  if(v==='H'){
+
+   P(
+    4,-3,
+    36,44,
+    '#081523',3
+   )
+
+   box(
+    6,-1,
+    32,37,
+    ramp(
+     6,0,38,0,
+     '#376578',
+     '#234455',
+     '#132d40'
+    )
+   )
+
+   box(
+    7,0,
+    30,2,
+    '#91bfc6'
+   )
+
+   for(let y of [5,9,13]){
+
+    box(
+     12,y,
+     20,2,
+     '#061b2a'
+    )
+
+    box(
+     12,y+2,
+     20,1,
+     '#54808e'
+    )
+   }
+
+   box(
+    30,18,
+    3,8,
+    gold
+   )
+
+   box(
+    10,21,
+    9,4,
+    '#b5c5bc'
+   )
+
+   label(
+    '躲藏',
+    22,41,14,
+    mint
+   )
+
+   return
+  }
+
+  /* 微波爐 */
+
+  const hot=
+   oven>clock&&
+   view===
+   Math.round((g.getTransform().e-132)/44)+
+   19*Math.round((g.getTransform().f-64)/44)+
+   z*N
+
+  const light=
+   hot?'#ff795e':'#a9d8ed'
+
+  P(
+   1,2,
+   42,29,
+   '#0c121f',4
+  )
+
+  metal(3,4,38,24)
+
+  box(
+   5,6,
+   26,20,
+   '#0a1220'
+  )
+
+  box(
+   7,8,
+   22,16,
+   hot?'#9f4131':'#303443'
+  )
+
+  line(
+   9,20,
+   18,10,
+   '#ffffff50',3
+  )
+
+  box(
+   10,21,
+   16,1,
+   gold
+  )
+
+  box(
+   32,6,
+   7,19,
+   '#172331'
+  )
+
+  box(
+   33,8,
+   5,3,
+   light
+  )
+
+  for(let y of [15,21]){
+   oval(
+    35.5,y,
+    2,2,
+    '#d7e0df'
+   )
+  }
+
+  P(
+   2,27,
+   40,18,
+   '#080e19',3
+  )
+
+  label(
+   '微波',
+   22,42,14,
+   light
+  )
+
+ }finally{
+  g.restore()
+ }
+}
+
+window.LSskin9=true
+
+})()
+ </script>
 </body></html>
