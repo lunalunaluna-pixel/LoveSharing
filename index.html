@@ -1227,7 +1227,7 @@ window.lsAwards1=true
 
 const K='LoveSharing.awards.1'
 
-const A='深夜打工人|連這都要收錢？|地下的秘密|打烊後的百貨公司|不再分享|安靜的客人|微波專家|她沒看見我|躲貓貓|用電高手|雪◯霜受害者|電梯驚魂|黑暗中的記憶|前任店員的遺言|模範夜班店員|愛得太沉重|我只是來買東西的|拒絕分享|最後一秒|時間線的倖存者'.split('|')
+const A='深夜打工人|連這都要收錢？|地下的秘密|這也是妳？|不再分享|安靜的客人|微波專家|她沒看見我|躲貓貓|用電高手|眼見不為憑|電梯驚魂|黑暗中的記憶|前任店員的遺言|模範夜班店員|愛得太沉重|我只是來買東西的|拒絕分享|最後一秒|時間線的倖存者'.split('|')
 
 const H=['第一夜','第二夜','第三夜','第四夜','第五夜']
 .map(x=>'通過'+x).concat([
@@ -1236,14 +1236,14 @@ const H=['第一夜','第二夜','第三夜','第四夜','第五夜']
 '零非劇情追擊通關',
 '追逐時躲進櫃子再安全離開',
 '第三夜只送電一次通關',
-'第四夜取得雪◯霜並逃出',
+'第四夜不使用監控通關',
 '被追時搭電梯甩開她',
 '第五夜點燈後沒撞牆通關',
 '翻閱五夜的留言',
 '五夜都拿到 S',
 '被抓十次',
-'第一夜一分鐘內逃出',
-'第二夜不用微波爐通關',
+'連續兩次於60秒內通過第一夜',
+'連續五夜不使用微波爐',
 '第五夜剩不到一秒逃出',
 '連續通過五夜，沒有重來'
 ])
@@ -1424,14 +1424,10 @@ update=function(d){
   if(!r.n)get(7)
   if(!i&&!r.run)get(5)
   if(i===2&&r.s===1)get(9)
-  if(i===3&&served)get(10)
   if(i===4&&!r.hit)get(12)
 
   if(A.slice(0,5).every((_,j)=>b['s'+j]>=950))
    get(14)
-
-  if(!i&&clock<=60)get(16)
-  if(i===1&&!r.used)get(17)
 
   if(i===4&&deadline-clock>=0&&deadline-clock<1)
    get(18)
@@ -2060,7 +2056,7 @@ const icons=[
 /* 03 地下的秘密 */
 'M2 8L12 2L22 8V21H2Z M6 21V10H18V21M6 14H18M6 17H18',
 
-/* 04 打烊後的百貨公司 */
+/* 04 這也是妳？ */
 'M3 21V3H21V21Z M6 21V10H18V21M12 10V21M9 7L12 5L15 7',
 
 /* 05 不再分享 */
@@ -2081,7 +2077,7 @@ const icons=[
 /* 10 用電高手 */
 'M14 2L4 14H11L9 22L20 9H13Z',
 
-/* 11 雪◯霜受害者 */
+/* 11 眼見不為憑 */
 'M6 12H18L12 22Z M6 12Q2 8 8 7Q7 4 12 2Q12 6 16 6Q22 8 18 12M8 8H15',
 
 /* 12 電梯驚魂 */
@@ -2120,14 +2116,14 @@ const names9=[
 '深夜打工人',
 '連這都要收錢？',
 '地下的秘密',
-'打烊後的百貨公司',
+'這也是妳？',
 '不再分享',
 '安靜的客人',
 '微波專家',
 '她沒看見我',
 '躲貓貓',
 '用電高手',
-'雪◯霜受害者',
+'眼見不為憑',
 '電梯驚魂',
 '黑暗中的記憶',
 '前任店員的遺言',
@@ -2544,4 +2540,346 @@ window.LSskin92=true
 
 })()
         </script>
+ 
+<script>
+;(()=>{
+if(window.LSachievement93)return
+
+const K='LoveSharing.awards.1'
+const V='LoveSharing.awards.revision'
+const T='LoveSharing.awards.streak93'
+
+function read(k){
+ try{
+  return JSON.parse(localStorage.getItem(k))||{}
+ }catch{
+  return {}
+ }
+}
+
+function write(k,v){
+ try{
+  localStorage.setItem(k,JSON.stringify(v))
+ }catch{}
+}
+
+/* 舊成就紀錄遷移 */
+
+if(!read(V).v93){
+
+ const b=read(K)
+
+ delete b[10]
+ delete b[16]
+ delete b[17]
+
+ write(K,b)
+ write(T,{five:0,first:0})
+ write(V,{v93:true})
+
+ location.reload()
+ return
+}
+
+/* 新成就判定 */
+
+let streak=read(T)
+
+streak.five=streak.five||0
+streak.first=streak.first||0
+
+let run=null
+
+function award(i){
+
+ const b=read(K)
+
+ if(b[i])return
+
+ b[i]=1
+
+ write(K,b)
+
+}
+
+function saveStreak(){
+ write(T,streak)
+}
+
+function fail(){
+
+ streak.five=0
+ streak.first=0
+
+ saveStreak()
+
+}
+
+const R=reset
+const U=update
+const A=action
+
+reset=function(...args){
+
+ const before=grid
+
+ const result=R.apply(this,args)
+
+ if(before!==grid){
+
+  if(run&&!run.finished){
+   fail()
+  }
+
+  if(level!==streak.five){
+   streak.five=0
+  }
+
+  if(level!==0){
+   streak.first=0
+  }
+
+  saveStreak()
+
+  run={
+   level:level,
+   microwave:false,
+   monitor:false,
+   finished:false
+  }
+ }
+
+ return result
+}
+
+/* 記錄微波爐及監視器 */
+
+function watching(){
+
+ return [
+  'monitor',
+  'camera',
+  'cctv',
+  'cam',
+  'security'
+ ].includes(String(mode).toLowerCase())
+
+}
+
+action=function(...args){
+
+ const previous=oven
+
+ const result=A.apply(this,args)
+
+ if(run&&!run.finished){
+
+  if(oven>previous){
+
+   run.microwave=true
+
+   streak.five=0
+
+   saveStreak()
+  }
+
+  if(watching()){
+   run.monitor=true
+  }
+ }
+
+ return result
+}
+
+/* 通關及連續紀錄 */
+
+update=function(...args){
+
+ if(run&&!run.finished&&watching()){
+  run.monitor=true
+ }
+
+ const result=U.apply(this,args)
+
+ if(!run||run.finished)return result
+
+ if(watching()){
+  run.monitor=true
+ }
+
+ if([
+  'shock',
+  'lost',
+  'timeout'
+ ].includes(mode)){
+
+  run.finished=true
+
+  fail()
+
+  return result
+ }
+
+ if(mode!=='win')return result
+
+ run.finished=true
+
+ const i=run.level
+
+ /* 眼見不為憑 */
+
+ if(i===3&&!run.monitor){
+  award(10)
+ }
+
+ /* 我只是來買東西的 */
+
+ if(i===0&&clock<=60){
+
+  streak.first++
+
+  if(streak.first>=2){
+   award(16)
+  }
+
+ }else{
+
+  streak.first=0
+
+ }
+
+ /* 拒絕分享 */
+
+ if(!run.microwave){
+
+  if(i===streak.five){
+
+   streak.five++
+
+  }else{
+
+   streak.five=i===0?1:0
+
+  }
+
+  if(streak.five>=5){
+
+   award(17)
+
+   streak.five=0
+
+  }
+
+ }else{
+
+  streak.five=0
+
+ }
+
+ saveStreak()
+
+ return result
+}
+
+/* 新成就圖示 */
+
+const ice=new Path2D(
+ 'M6 12H18L12 22Z '+
+ 'M6 12Q2 8 8 7Q7 4 12 2'+
+ 'Q12 6 16 6Q22 8 18 12'
+)
+
+const camera=new Path2D(
+ 'M3 5H19V16H3Z '+
+ 'M19 8L23 5V16L19 13 '+
+ 'M11 16V21H18 '+
+ 'M2 2L22 22'
+)
+
+const names={
+ '這也是妳？':3,
+ '眼見不為憑':10,
+ '我只是來買東西的':16,
+ '拒絕分享':17
+}
+
+const D=draw
+
+draw=function(...args){
+
+ const F=g.fillText
+
+ g.fillText=function(s,x,y,...a){
+
+  const i=names[s]
+
+  if(
+   i!==undefined&&
+   x===355&&
+   ['title','win'].includes(mode)
+  ){
+
+   const result=F.call(
+    this,s,x,y,...a
+   )
+
+   const b=read(K)
+
+   const unlocked=!!b[i]
+
+   if(i===3||i===10){
+
+    this.save()
+
+    this.fillStyle='#18212c'
+
+    this.beginPath()
+
+    this.arc(
+     174,y,19,
+     0,Math.PI*2
+    )
+
+    this.fill()
+
+    this.translate(162,y-12)
+
+    this.strokeStyle=
+     unlocked?
+     '#f5ce88':
+     '#90a4b4'
+
+    this.lineWidth=1.8
+
+    this.lineCap='round'
+
+    this.lineJoin='round'
+
+    this.stroke(
+     i===3?ice:camera
+    )
+
+    this.restore()
+   }
+
+   return result
+  }
+
+  return F.call(
+   this,s,x,y,...a
+  )
+ }
+
+ try{
+  return D.apply(this,args)
+ }finally{
+  g.fillText=F
+ }
+}
+
+window.LSachievement93=true
+
+})()
+</script>
+
 </body></html>
