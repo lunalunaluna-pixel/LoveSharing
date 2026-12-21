@@ -68,7 +68,15 @@ function frame(t){
  if(mode==='play')update(Math.min(.04,(t-last)/1000))
  last=t;draw();requestAnimationFrame(frame)
 }
-frame(0)
+if(document.readyState==='loading'){
+ document.addEventListener(
+  'DOMContentLoaded',
+  ()=>frame(performance.now()),
+  {once:true}
+ )
+}else{
+ frame(performance.now())
+}
 ;(() => {
   const picnic = new Image()
   picnic.src = './assets/images/ending.png'
