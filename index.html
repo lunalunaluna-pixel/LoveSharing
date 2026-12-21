@@ -2882,4 +2882,374 @@ window.LSachievement93=true
 })()
 </script>
 
+<script>
+;(()=>{
+if(window.LSdialogue94)return
+
+const calm='#ffb1d0'
+const anger='#ff657e'
+
+/* 五夜普通台詞 */
+
+const idle=[
+ [
+ '◯將？他正在等我回家呢♡',
+ '咦？妳怎麼還穿著以前的制服？',
+ '妳記錯了喔。我一直都是他的女朋友。',
+ '以前那隻吉祥物？有這個角色嗎？'
+ ],
+ [
+ '看呀，連包裝都是我的模樣。',
+ '他最喜歡的人當然是我呀♡',
+ '妳的圖案早就下架囉。',
+ '大家都說我們很登對呢。'
+ ],
+ [
+ '誰准妳去翻以前的包裝？',
+ '那張合照是假的！',
+ '明明已經沒有人記得妳了……',
+ '那些舊東西全部都該丟掉。'
+ ],
+ [
+ '連霜淇淋都換成我的名字了喔。',
+ '◯將不會來接妳的。',
+ '下一個該換掉什麼呢？',
+ '他身邊的位置早就有人了呀♡'
+ ],
+ [
+ '大家都來參加我的雪◯祭了！',
+ '這才是我們兩個人的節日♡',
+ '不要再提以前的事了。',
+ '妳還以為他會記得妳？'
+ ]
+]
+
+/* 五夜追逐台詞 */
+
+const pursuit=[
+ [
+ '別跑嘛，我們還沒說完呢♡',
+ '妳已經不是他的女朋友了喔。'
+ ],
+ [
+ '不要再出現在他面前！',
+ '妳還想把他搶回去嗎？'
+ ],
+ [
+ '把照片交出來！',
+ '誰准妳證明自己存在的？'
+ ],
+ [
+ '他早就忘掉妳了！',
+ '只要妳消失，我們就是真正的一對。'
+ ],
+ [
+ '別想讓他記起妳！',
+ '我才是原本就在他身邊的人！',
+ '消失的人應該是妳！'
+ ]
+]
+
+/* 五夜捕獲台詞 */
+
+const death=[
+ [
+ '妳怎麼還在等他呀？他在等我喔♡',
+ '這裡已經沒有妳的位置了。'
+ ],
+ [
+ '妳的圖案？早就被換掉了喔♡',
+ '放心，我會替妳好好愛他的。'
+ ],
+ [
+ '現在連那張照片也可以丟掉了。',
+ '從來就沒有什麼◯桃喔。'
+ ],
+ [
+ '妳終於肯把位置讓給我了♡',
+ '他身邊只需要我一個人。'
+ ],
+ [
+ '謝謝妳把他讓給我♡',
+ '從今以後，大家只會記得我們。'
+ ]
+]
+
+const pick=a=>
+ a[Math.floor(Math.random()*a.length)]
+
+let line94=''
+let end94=0
+let next94=4
+let prev94=''
+let stage94=false
+let lit94=false
+let red94=false
+
+function speak94(s,red=false,force=false){
+
+ if(!force&&clock<end94)return
+
+ line94=s
+ red94=red
+
+ end94=clock+3.6
+ next94=clock+13
+}
+
+const R=reset
+const U=update
+const A=action
+const D=draw
+
+/* 開始新一夜 */
+
+reset=function(...a){
+
+ const old=grid
+ const v=R.apply(this,a)
+
+ if(grid!==old){
+
+  line94=''
+  end94=0
+  next94=4
+
+  prev94=e.state
+  stage94=false
+  lit94=false
+  red94=false
+ }
+
+ return v
+}
+
+/* 第五夜特殊劇情 */
+
+function stageCheck94(){
+
+ if(level!==4)return false
+
+ if(!lit94&&isFinite(deadline)){
+
+  lit94=true
+
+  speak94(
+   '不准讓◯將想起妳！！',
+   true,true
+  )
+
+  return true
+ }
+
+ if(
+  !stage94&&
+  String(notice).includes('雪◯秀開始')
+ ){
+
+  stage94=true
+
+  line94=''
+  end94=0
+  next94=clock+5
+
+  return true
+ }
+
+ return false
+}
+
+/* 電梯互動 */
+
+action=function(...a){
+
+ const oldZ=
+  mode==='play'?p.z:-1
+
+ const v=A.apply(this,a)
+
+ if(
+  mode==='play'&&
+  !stageCheck94()&&
+  oldZ>=0&&
+  oldZ!==p.z
+ ){
+
+  speak94(
+   '不管妳去哪一層，他都不會來找妳。',
+   true
+  )
+ }
+
+ return v
+}
+
+/* 情境台詞判定 */
+
+update=function(...a){
+
+ const playing=mode==='play'
+ const oldO=playing?oven:0
+
+ const v=U.apply(this,a)
+
+ if(!playing)return v
+
+ if(mode==='shock'||mode==='lost'){
+
+  caughtLines[level]=
+   '「'+pick(death[level])+'」'
+
+  return v
+ }
+
+ if(mode!=='play')return v
+
+ const state=e.state
+
+ if(!stageCheck94()){
+
+  if(
+   state==='追逐'&&
+   prev94!=='追逐'
+  ){
+
+   speak94(
+    pick(pursuit[level]),
+    true
+   )
+  }
+
+  else if(oldO>0&&oven===0){
+
+   speak94(
+    '是誰在那裡？……又想騙我嗎？'
+   )
+  }
+
+  else if(
+   prev94==='追逐'&&
+   state!=='追逐'
+  ){
+
+   speak94(
+    '躲起來也沒用喔。妳的名字正在消失呢。'
+   )
+  }
+
+  else if(clock>=next94){
+
+   speak94(
+    pick(
+     state==='追逐'?
+     pursuit[level]:
+     idle[level]
+    ),
+    state==='追逐'
+   )
+  }
+ }
+
+ prev94=state
+
+ return v
+}
+
+/* 專屬台詞顏色及名稱修正 */
+
+draw=function(...a){
+
+ const f=g.fillText
+
+ g.fillText=function(s,x,y,...rest){
+
+  const old=this.fillStyle
+
+  if(typeof s==='string'){
+
+   s=s.replace(/◯醬/g,'◯將')
+      .replace(/OPEN醬/gi,'OPEN將')
+
+   if(
+    (mode==='lost'&&
+     s===caughtLines[level])||
+    s.includes('雪◯兔「')
+   ){
+
+    this.fillStyle=
+     mode==='lost'?anger:calm
+   }
+  }
+
+  try{
+   return f.call(
+    this,s,x,y,...rest
+   )
+  }finally{
+   this.fillStyle=old
+  }
+ }
+
+ try{
+
+  const v=D.apply(this,a)
+
+  if(
+   mode==='play'&&
+   line94&&
+   clock<end94&&
+   !(
+    level===4&&
+    String(notice).includes('雪◯秀開始')&&
+    clock<until
+   )
+  ){
+
+   g.save()
+
+   try{
+
+    box(
+     320,598,
+     490,22,
+     '#210d20ed'
+    )
+
+    box(
+     320,598,
+     3,22,
+     red94?anger:calm
+    )
+
+    g.fillStyle=
+     red94?anger:calm
+
+    g.textAlign='center'
+    g.textBaseline='middle'
+
+    g.font=
+     '700 17px NightSans,"Microsoft JhengHei",sans-serif'
+
+    g.fillText(
+     '雪◯兔  ♡  '+line94,
+     565,609,470
+    )
+
+   }finally{
+    g.restore()
+   }
+  }
+
+  return v
+
+ }finally{
+  g.fillText=f
+ }
+}
+
+window.LSdialogue94=true
+
+})()
+</script>
+
 </body></html>
