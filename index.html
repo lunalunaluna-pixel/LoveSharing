@@ -3254,142 +3254,371 @@ window.LSdialogue94=true
 })()
 </script>
 
+ 
 <script>
 ;(()=>{
- if(window.__timelineEnding96)return;
- window.__timelineEnding96=true;
- let start=null,lastStage=-1,finished=false;
- const total=20;
+ if(window.__timelineCinema97)return;
+ window.__timelineCinema97=true;
+ const draw0=draw,music0=musicState;
+ const down0=c.onpointerdown,key0=window.onkeydown;
+ let run=null,shots=[],job=0,start=null,finished=false,stage=-1,dark=null;
+ const ends=[3,6.3,9.3,12.3,15.3];
+ const starts=[0,...ends.slice(0,4)];
+ const data=[
+  ['雪◯祭','雪◯秀終止。中央廣場的燈光重新亮起。','#f8a1b4'],
+  ['百貨公司已打烊','雪◯霜的招牌，從這座城市消失了。','#ddd2ff'],
+  ['禁止進入','被抹去的記憶，終於回到原本的位置。','#ffd3ba'],
+  ['歡迎光臨','店裡一切規定，恢復成原來的樣子。','#ffe0a0'],
+  ['深夜來客','那個突然出現的吉祥物，再也沒有出現。','#b8f0d8']
+ ];
+ const jobs=[[4,0],[3,1],[3,0],[2,0],[1,0],[0,0]];
+ const clamp=x=>Math.max(0,Math.min(1,x));
+ const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
  const finalWin=()=>mode==='win'&&level===4;
  const elapsed=()=>start===null?0:(performance.now()-start)/1000;
- const active=()=>finalWin()&&!finished&&elapsed()<total;
- const captions=[
-  ['雪◯祭','慶典取消了。中央廣場重新亮起。'],
-  ['百貨公司','雪◯霜的招牌消失了。'],
-  ['地下倉庫','舊合照上，被抹去的人回來了。'],
-  ['大型門市','集點卡與補鮮奶的規定恢復原樣。'],
-  ['便利商店','包裝袋上的吉祥物變回了原本的模樣。']
- ];
- const draw0=draw, music0=musicState;
- musicState=function(){
-  if(active()&&elapsed()<15){
-   const before=mode;
-   try{mode='timeline';return music0();}
-   finally{mode=before;}
-  }
-  return music0();
- };
- const txt=(s,x,y,size,color='#efe6df')=>{
-  g.fillStyle=color;g.textAlign='center';
-  g.font='600 '+size+'px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
-  g.fillText(s,x,y);
- };
- function map(i,t){
-  const rows=levels[i].rows.slice(0,11);
-  const w=24,h=15,x=322,y=181;
-  g.globalAlpha=.88;
-  rows.forEach((r,j)=>Array.from(r).forEach((v,k)=>{
-   g.fillStyle=v==='#'?(i===4?'#477268':'#566471'):'#121c26';
-   g.fillRect(x+k*w,y+j*h,w-2,h-2);
-   if(v==='X'){
-    g.fillStyle='#90dfbc';
-    g.fillRect(x+k*w,y+j*h,w-2,h-2);
+ const active=()=>finalWin()&&!finished&&elapsed()<20;
+
+ // 獨立擷取場景，不執行重設或存檔
+ function capture(n,z,clean=false,current=false){
+  const prev=[g,mode,level,grid,p,e,bag,card,power,hidden,clock,
+   served,deadline,delay,backdrop];
+  try{
+   const a=document.createElement('canvas');
+   a.width=W*44;
+   a.height=H*44;
+   g=a.getContext('2d');
+   mode='play';
+   backdrop=[];
+   if(!current){
+    level=n;
+    grid=n===4?run.slice():levels[n].rows.join('').split('');
+    p=center(grid.indexOf('P'));
+    e={...center(grid.indexOf('R')),angle:Math.PI/2,state:'巡邏',focus:0};
+    if(z===1){
+     const k=grid.indexOf('L',N);
+     p=center(k>=N?k:N+W+1);
+     e={...e,z:1,x:10.5,y:5.5};
+    }
+    if(clean)e={...e,z:-1};
+    bag=[];
+    card=power=hidden=served=false;
+    clock=delay=0;
+    deadline=Infinity;
    }
-  }));
+   board(z);
+   return a;
+  }finally{
+   [g,mode,level,grid,p,e,bag,card,power,hidden,clock,
+    served,deadline,delay,backdrop]=prev;
+  }
+ }
+
+ function prepare(){
+  if(job>=12)return;
+  const i=Math.floor(job/2),[n,z]=jobs[i];
+  shots[job]=capture(n,z,job%2===1);
+  job++;
+ }
+
+ function textC(s,x,y,n,ink='#f7f1e6',align='left',serif=false){
+  g.textAlign=align;
+  g.textBaseline='alphabetic';
+  g.fillStyle=ink;
+  g.font='600 '+n+'px '+(
+   serif?'"Noto Serif TC","Songti TC",serif':
+   '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif'
+  );
+  g.fillText(s,x,y);
+ }
+
+ function visual(img,t,sign=1){
+  const zoom=1.03+.055*(1-smooth(t));
+  const w=1100*zoom,h=w*484/836;
+  g.drawImage(img,
+   (1100-w)/2+sign*15*(.5-t),
+   (620-h)/2,w,h
+  );
+ }
+
+ function layer(img,q,alpha,sign=1){
+  g.globalAlpha=clamp(alpha);
+  visual(img,q,sign);
   g.globalAlpha=1;
-  const scan=y+h*11*(1-t);
-  g.fillStyle='#a4e7d5';
-  g.fillRect(x,scan,19*w-2,2);
  }
- function shade(a){
-  g.fillStyle='rgba(5,9,16,'+a+')';
-  g.fillRect(0,0,1100,620);
+
+ function grade(ink){
+  const top=g.createLinearGradient(0,0,0,200);
+  top.addColorStop(0,'#050911f7');
+  top.addColorStop(1,'#05091100');
+  box(0,0,1100,200,top);
+
+  const b=g.createLinearGradient(0,350,0,620);
+  b.addColorStop(0,'#05091100');
+  b.addColorStop(.6,'#050911bb');
+  b.addColorStop(1,'#050911f9');
+  box(0,350,1100,270,b);
+
+  const v=g.createRadialGradient(550,294,220,550,294,665);
+  v.addColorStop(0,'#00000000');
+  v.addColorStop(1,'#00000099');
+  box(0,0,1100,620,v);
+
+  g.strokeStyle=ink+'55';
+  g.lineWidth=1;
+  g.strokeRect(20,20,1060,580);
  }
- draw=function(){
-  draw0();
-  if(!finalWin()){
-   start=null;
-   finished=false;
-   lastStage=-1;
-   return;
-  }
-  if(finished)return;
-  if(start===null)start=performance.now();
-  const t=elapsed();
-  if(t>=total){
-   finished=true;
-   return;
-  }
+
+ function skipButton(){
+  panel(910,557,157,43,'#101923df',8);
+  g.strokeStyle='#c6d8df55';
+  g.strokeRect(910,557,157,43);
+  textC('略過演出',988,585,18,'#e5ecee','center');
+ }
+
+ function cinema(t){
   g.save();
   try{
-   if(t<15){
-    shade(1);
-    if(art[7]?.naturalWidth){
-     g.globalAlpha=.17;
-     g.drawImage(art[7],0,0,1100,620);
-     g.globalAlpha=1;
+   if(t<15.3){
+    const i=ends.findIndex(x=>t<x);
+    const [title,caption,ink]=data[i];
+    const q=clamp((t-starts[i])/(ends[i]-starts[i]));
+    const k=[0,2,6,8,10][i],sign=i%2?-1:1;
+    const clean=smooth((q-.32)/.42);
+
+    // 原始地圖與雪◯兔消失效果
+    visual(shots[k],q,sign);
+    layer(shots[k+1],q,clean,sign);
+
+    // 百貨公司二樓回溯至一樓
+    if(i===1&&q>.42){
+     const a=smooth((q-.42)/.24);
+     layer(shots[4],q,a,-1);
+     layer(shots[5],q,a*clean,-1);
     }
-    const stage=t<3?0:t<13?1+Math.floor((t-3)/2):6;
-    if(stage!==lastStage){
-     lastStage=stage;
-     tone(stage===0?180:220+stage*35,.22,.018,stage===0?60:440+stage*20);
+
+    const old=i===0?dark:shots[[0,1,5,7,9][i]];
+    const tr=smooth((t-starts[i])/.65);
+
+    // 倒帶與掃描轉場
+    if(old&&tr<1){
+     layer(old,1,1-tr);
+     const y=620*(1-tr);
+     const r=g.createLinearGradient(0,y-46,0,y+46);
+     r.addColorStop(0,'#9affdf00');
+     r.addColorStop(.5,'#a5ffe433');
+     r.addColorStop(1,'#9affdf00');
+     box(0,y-46,1100,92,r);
+
+     for(let j=0;j<5;j++){
+      g.save();
+      try{
+       g.beginPath();
+       g.rect(0,(j*137+80)%620,1100,7+j*2);
+       g.clip();
+       g.globalAlpha=(1-tr)*.23;
+       g.drawImage(old,-24*(1-tr),-8,1140,660);
+      }finally{
+       g.restore();
+      }
+     }
     }
-    if(t<3){
-     const fade=Math.max(0,1-t/3);
-     for(let k=0;k<14;k++){
-      g.strokeStyle='rgba(235,105,145,'+(.5*fade)+')';
-      g.lineWidth=1.5;
+
+    grade(ink);
+
+    box(43,44,4,74,ink);
+    textC('NIGHT 0'+(5-i)+'  /  時間回溯',60,60,18,ink);
+    textC(title,60,107,37,'#fff5ed','left',true);
+
+    for(let j=0;j<5;j++)
+     box(887+j*34,53,26,3,j<=i?ink:'#b0c2cd44');
+
+    textC('◀◀',1040,91,25,ink,'right');
+
+    if(i===1)
+     textC(q<.55?'2F':'1F',1040,119,18,ink,'right');
+
+    box(43,477,3,66,ink);
+    textC(
+     i===0?'時間線開始崩解':'被改寫的過去正在復原',
+     60,495,16,ink
+    );
+    textC(caption,60,536,26,'#fff6e8');
+
+    // 時間線裂痕
+    if(t<1.8){
+     g.strokeStyle='rgba(235,125,158,'+(.38*(1-t/1.8))+')';
+     g.lineWidth=1;
+     for(let k=0;k<10;k++){
       g.beginPath();
-      g.moveTo(550,310);
-      g.lineTo(550+Math.cos(k*.91)*800,310+Math.sin(k*.91)*650);
+      g.moveTo(550,300);
+      g.lineTo(
+       550+Math.cos(k*.79)*800,
+       300+Math.sin(k*.79)*650
+      );
       g.stroke();
      }
-     txt('時間線正在崩解',550,287,44);
-     txt('她所改寫的一切，開始失去效力。',550,352,24,'#eaa8ba');
-    }else if(t<13){
-     const k=Math.floor((t-3)/2);
-     txt('NIGHT 0'+(5-k)+'  /  '+captions[k][0],550,118,29,'#a4e7d5');
-     map(4-k,((t-3)%2)/2);
-     txt(captions[k][1],550,430,25);
-     txt('時間回溯中',550,490,17,'#9aa9b4');
-    }else{
-     txt('原本的時間線已恢復',550,295,38,'#b6ead3');
-     txt('這一次，沒有人能奪走妳的位置。',550,354,24);
     }
+
+    if(stage!==i){
+     stage=i;
+     tone(170+i*40,.24,.024,300+i*55);
+    }
+
+   }else if(t<17.8){
+
+    // 時間線完全復原
+    visual(shots[11],1);
+    box(0,0,1100,620,'rgba(5,12,19,.72)');
+
+    const r=g.createRadialGradient(550,310,0,550,310,430);
+    r.addColorStop(0,'#8edac338');
+    r.addColorStop(1,'#89e4ce00');
+    box(0,0,1100,620,r);
+
+    g.globalAlpha=smooth((t-15.3)/.55);
+    textC(
+     '原本的時間線已恢復',
+     550,294,45,'#ecf9ec','center',true
+    );
+    textC(
+     '這一次，沒有人能奪走妳的位置。',
+     550,350,24,'#c8decf','center'
+    );
+    box(500,382,100,1,'#b0ddc9');
+    g.globalAlpha=1;
+
+    if(stage!==5){
+     stage=5;
+     tone(440,.4,.025,660);
+    }
+
    }else{
-    shade(Math.max(0,1-(t-15)/2.8));
+
+    // 淡入原本結局插圖
+    box(0,0,1100,620,
+     'rgba(5,12,19,'+
+     (1-smooth((t-17.8)/2.2))+')'
+    );
    }
-   if(t<15){
-    g.fillStyle='#263742';
-    g.fillRect(300,540,500,3);
-    g.fillStyle='#a4e7d5';
-    g.fillRect(300,540,500*t/15,3);
-   }
-   g.fillStyle='#111b29';
-   g.fillRect(893,556,175,47);
-   txt('略過演出',980,587,20,'#e3e9e9');
+
+   skipButton();
+
   }finally{
    g.restore();
   }
- };
- const skip=()=>{
+ }
+
+ function skip(){
   finished=true;
+  shots=[];
+  dark=null;
   musicState();
-  draw();
+  draw0();
+ }
+
+ // 避免追逐配樂及結局配樂重疊
+ musicState=function(){
+  if(active()&&elapsed()<17.8){
+   const old=mode;
+   try{
+    mode='timeline';
+    return music0();
+   }finally{
+    mode=old;
+   }
+  }
+  return music0();
  };
- const down0=c.onpointerdown;
+
+ // 保留原遊戲繪圖與所有結算功能
+ draw=function(){
+  draw0();
+
+  if(!finalWin()){
+   start=null;
+   finished=false;
+   stage=-1;
+   dark=null;
+
+   if(mode==='play'&&level===4&&ready){
+    if(grid!==run){
+     run=grid;
+     shots=[];
+     job=0;
+    }
+
+    if(job<12)try{
+     prepare();
+    }catch(err){
+     job=12;
+     shots=[];
+     console.warn('Ending scene:',err);
+    }
+
+   }else if(level!==4||mode==='title'||mode==='select'){
+    run=null;
+    shots=[];
+    job=0;
+   }
+   return;
+  }
+
+  if(finished)return;
+
+  if(start===null){
+   if(!run||grid!==run||shots.length!==12){
+    finished=true;
+    return;
+   }
+
+   try{
+    dark=capture(4,0,false,true);
+   }catch(err){
+    dark=shots[0];
+   }
+
+   start=performance.now();
+  }
+
+  if(elapsed()>=20){
+   finished=true;
+   shots=[];
+   dark=null;
+   return;
+  }
+
+  try{
+   cinema(elapsed());
+  }catch(err){
+   finished=true;
+   shots=[];
+   dark=null;
+   console.warn('Ending cinema:',err);
+   draw0();
+  }
+ };
+
+ // 手機與滑鼠操作
  c.onpointerdown=function(a){
   if(!active())return down0.call(this,a);
+
   const b=c.getBoundingClientRect();
   const x=(a.clientX-b.left)*1100/b.width;
   const y=(a.clientY-b.top)*620/b.height;
-  if(x>=893&&x<=1068&&y>=556&&y<=603)skip();
+
+  if(x>=910&&x<=1067&&y>=557&&y<=600)
+   skip();
+
   a.preventDefault?.();
  };
- const key0=window.onkeydown;
+
+ // 電腦鍵盤操作
  window.onkeydown=function(a){
   if(!active())return key0.call(this,a);
-  if(!a.repeat&&['Enter','Escape'].includes(a.key))skip();
+
+  if(!a.repeat&&['Enter','Escape'].includes(a.key))
+   skip();
+
   a.preventDefault?.();
  };
 })();
