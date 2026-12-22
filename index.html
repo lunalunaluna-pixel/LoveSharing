@@ -3624,4 +3624,170 @@ window.LSdialogue94=true
 })();
 </script>
 
+ 
+<script>
+;(()=>{
+if(window.LSfinish98)return;
+window.LSfinish98=true;
+const key='LoveSharing.awards.1';
+const names98='深夜打工人|連這都要收錢？|地下的秘密|這也是妳？|不再分享|安靜的客人|微波專家|她沒看見我|躲貓貓|用電高手|眼見不為憑|電梯驚魂|黑暗中的記憶|前任店員的遺言|模範夜班店員|愛得太沉重|我只是來買東西的|拒絕分享|最後一秒|時間線的倖存者'.split('|');
+const read=()=>{try{return JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{return {}}};
+const oldAwards=read();
+const seen=new Set(names98.map((_,i)=>i).filter(i=>oldAwards[i]));
+let queue=[],toast=null,lastScan=0,stats=null,result=null;
+let ambient=null,ambientGain=null,ambientId=-1;
+const buffers=new Map(),inks=['#8fd9cb','#e0b776','#e49a82','#b4a7e9','#ef97b7'];
+function txt(s,x,y,n,col,align='left'){
+ g.font='600 '+n+'px "NightSans","PingFang TC","Microsoft JhengHei",sans-serif';
+ g.fillStyle=col;g.textAlign=align;g.textBaseline='alphabetic';g.fillText(s,x,y);
+}
+function rect(x,y,w,h,fill,stroke){
+ g.beginPath();g.roundRect(x,y,w,h,8);
+ g.fillStyle=fill;g.fill();
+ if(stroke){g.strokeStyle=stroke;g.lineWidth=1;g.stroke()}
+}
+function scan(now){
+ if(now-lastScan<120)return;
+ lastScan=now;
+ const a=read();
+ names98.forEach((_,i)=>{if(a[i]&&!seen.has(i)){seen.add(i);queue.push(i)}});
+}
+const R=reset;
+reset=function(n){
+ const old=grid,v=R.apply(this,arguments);
+ if(grid!==old){stats={chase:0,micro:0,monitor:0,best:read()['s'+level]||0};result=null}
+ return v;
+};
+const A=action;
+action=function(){
+ const active=mode==='play',o=oven,m=camera;
+ const v=A.apply(this,arguments);
+ if(active&&stats){
+  if(oven>o)stats.micro++;
+  if(m<0&&camera>=0)stats.monitor++;
+ }
+ return v;
+};
+const U=update;
+update=function(d){
+ const was=e?.state==='追逐',v=U.apply(this,arguments);
+ if(stats&&!was&&e?.state==='追逐')stats.chase++;
+ return v;
+};
+function stopAmb(){
+ if(ambient){try{ambient.stop();ambient.disconnect()}catch{}}
+ if(ambientGain)ambientGain.disconnect();
+ ambient=null;ambientGain=null;ambientId=-1;
+}
+function make(id){
+ const sr=12000,b=audio.createBuffer(1,sr*8,sr),a=b.getChannelData(0);
+ let seed=921+id,n=0,low=0;
+ const f=[57,81,43,39,64,30][id];
+ for(let j=0;j<a.length;j++){
+  const t=j/sr,u=t%2.67;
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  n=.76*n+.24*(seed/4294967296*2-1);
+  low=.99*low+.01*n;
+  let s=.15*Math.sin(2*Math.PI*f*t)+.07*Math.sin(2*Math.PI*f*2*t);
+  if(id===0)s+=.21*n+.06*Math.sin(t*2*Math.PI*120);
+  if(id===1)s+=.32*n*(.6+.4*Math.sin(t*1.5));
+  if(id===2)s+=.18*low+Math.exp(-u*19)*.25*Math.sin(2*Math.PI*490*u);
+  if(id===3)s+=.20*n+Math.exp(-u*7)*.12*Math.sin(2*Math.PI*190*u);
+  if(id===4)s+=.46*low+Math.exp(-u*5)*.16*Math.sin(2*Math.PI*660*u);
+  if(id===5)s+=.34*n+.18*Math.sin(2*Math.PI*48*t)*(.5+.5*Math.cos(2*Math.PI*2*t));
+  a[j]=s*Math.min(1,t*8,(8-t)*8);
+ }
+ return b;
+}
+function ambience(){
+ if(mode!=='play'||!ready||mute||document.hidden||!audio||audio.state!=='running'){stopAmb();return}
+ const id=level===4&&Number.isFinite(deadline)?5:level;
+ if(ambientId===id)return;
+ stopAmb();
+ if(!buffers.has(id))buffers.set(id,make(id));
+ const src=audio.createBufferSource(),vol=audio.createGain();
+ src.buffer=buffers.get(id);src.loop=true;
+ vol.gain.value=id===5?.12:.15;
+ src.connect(vol);vol.connect(audio.destination);src.start();
+ ambient=src;ambientGain=vol;ambientId=id;
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAmb()});
+function cctv(){
+ const t=performance.now()/1000;
+ g.save();g.beginPath();g.rect(341,113,418,242);g.clip();
+ g.fillStyle='#082e303b';g.fillRect(341,113,418,242);
+ g.fillStyle='#00000024';
+ for(let y=113;y<355;y+=4)g.fillRect(341,y,418,1);
+ g.fillStyle='#b9ffda25';g.fillRect(341,113+(t*38)%242,418,3);
+ g.strokeStyle='#a3e4c6a0';g.lineWidth=2;g.strokeRect(342,114,416,240);
+ rect(350,122,110,25,'#041319e8');
+ g.fillStyle='#f68d93';g.beginPath();g.arc(361,134,3,0,Math.PI*2);g.fill();
+ txt('REC  /  '+(2-p.z)+'F',371,139,13,'#c8f0dc');
+ txt('LIVE',749,139,13,'#c8f0dc','right');
+ g.restore();
+}
+function settlement(){
+ if(!result||!stats)return;
+ const [grade,score]=result,ink=inks[level];
+ const sec=Math.max(0,Math.floor(clock)),time=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+ const final=level===4;
+ const x=final?770:104,y=final?78:327,w=final?300:512,h=final?73:89;
+ g.save();rect(x,y,w,h,'#0c1522',ink+'90');
+ const gold=grade==='S'?'#ffdf9b':ink;
+ txt(grade,x+17,y+(final?49:62),final?46:58,gold);
+ g.fillStyle=ink+'65';g.fillRect(x+74,y+12,1,h-24);
+ txt(score+' / 1000',x+88,y+30,22,'#edf4ef');
+ txt(time+'　追逐 '+stats.chase+' 次',x+88,y+54,16,ink);
+ if(!final){
+  txt('微波 '+stats.micro+'　監控 '+stats.monitor,x+88,y+77,15,'#b7c5cd');
+  txt(score>stats.best?'新最佳紀錄':'最佳 '+Math.max(score,stats.best),x+w-15,y+29,15,gold,'right');
+  txt(savedOK?'已通關 '+cleared+' / 5':'進度暫存',x+w-15,y+56,15,'#b7c5cd','right');
+ }
+ g.restore();
+}
+function notify(now,blocked){
+ if(!ready||blocked||['guide','pause','shock'].includes(mode)){
+  if(toast){queue.unshift(toast.i);toast=null}return;
+ }
+ if(!toast&&queue.length){
+  toast={i:queue.shift(),at:now};
+  if(audio?.state==='running'&&!mute)tone(660,.17,.035,990);
+ }
+ if(!toast)return;
+ const elapsed=now-toast.at;
+ if(elapsed>=3100){toast=null;return}
+ const a=Math.min(1,elapsed/220,(3100-elapsed)/300);
+ g.save();g.globalAlpha=a;
+ const x=756+(1-a)*36,y=mode==='win'&&level===4?163:55;
+ rect(x,y,326,67,'#111c28','#dab77e');
+ g.fillStyle='#dab77e';g.fillRect(x+2,y+8,3,51);
+ txt('成就解鎖',x+18,y+23,15,'#e4bf83');
+ txt(names98[toast.i],x+18,y+49,23,'#f3f0e6');
+ txt('✦',x+302,y+41,24,'#e4bf83','center');
+ g.restore();
+}
+const D=draw;
+draw=function(){
+ const ctx=g,original=ctx.fillText;
+ let blocked=false;
+ ctx.fillText=function(s,x,y,...args){
+  if(typeof s==='string'){
+   if(s==='略過演出'||(y===94&&/夜班成就|歷夜最佳紀錄/.test(s)))blocked=true;
+   if(mode==='win'&&x===157&&y===50){
+    const m=s.match(/^([SABCD])\s*·\s*(\d+)\s*分/);
+    if(m)result=[m[1],Number(m[2])];
+   }
+  }
+  return original.call(this,s,x,y,...args);
+ };
+ try{D.apply(this,arguments)}finally{ctx.fillText=original}
+ const now=performance.now();
+ scan(now);ambience();
+ if(!blocked&&mode==='play'&&camera>=0&&clock<viewUntil)cctv();
+ if(!blocked&&mode==='win')settlement();
+ notify(now,blocked);
+};
+})();
+</script>
+ 
 </body></html>
