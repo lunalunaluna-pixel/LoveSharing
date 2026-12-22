@@ -1471,7 +1471,11 @@ draw=function(...a){
   const count=A.filter((_,i)=>b[i]).length+'/20'
 
   if(page<0){
-   panel(22,18,270,64,'#111b28f5',13)
+ if(mode==='win'){
+ g.globalAlpha=0
+}else{
+ panel(22,18,270,64,'#111b28f5',13)
+}
 
    txt(
     (mode==='win'?last:'夜班成就  '+count)+'  ›',
@@ -1560,7 +1564,7 @@ function input(a){
 
  if(page<0&&!(
   key==='g'||
-  (!key&&x>=22&&x<=292&&y>=18&&y<=82)
+  (!key&&mode==='title'&&x>=22&&x<=292&&y>=18&&y<=82)
  ))return
 
  a.preventDefault()
