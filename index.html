@@ -4100,4 +4100,148 @@ menu=function(){
 window.LSart100=true
 })()
  </script>
+ <script>
+;(()=>{
+ if(window.LSposter101)return
+ const base=floorScene
+
+ floorScene=function(z){
+  const result=base.call(this,z)
+
+  if(z!==0||(level!==1&&level!==2))
+   return result
+
+  const restored=
+   typeof e!=='undefined'&&e?.z===-1
+
+  g.save()
+
+  try{
+
+   /* 第二夜：時間線復原後的普通商品 */
+
+   if(level===1){
+
+    if(restored)
+     for(let i=0;i<W;i+=3)
+      for(let j=0;j<H;j++){
+
+       if(grid[j*W+i]==='#'){
+
+        const x=i*44+13
+        const y=j*44+3
+
+        box(x,y,18,21,'#234451')
+
+        for(let a=0;a<3;a++)
+         box(
+          x+2,y+4+a*4,14,3,
+          ['#67d7cb','#ffe6a7','#f68a82'][a]
+         )
+       }
+      }
+
+   }else{
+
+    /* 第三夜：鐵門之間的舊情人節海報 */
+
+    for(const i of [7,11]){
+
+     if(grid[W+i]!=='#')continue
+
+     g.save()
+
+     try{
+
+      g.translate(i*44+22,63)
+
+      g.rotate(
+       restored?0:i===7?-.09:.07
+      )
+
+      /* 破損紙張 */
+
+      if(!restored){
+
+       g.beginPath()
+       g.moveTo(-17,-18)
+
+       for(const [x,y] of [
+        [17,-18],
+        [17,0],
+        [9,4],
+        [14,6],
+        [7,17],
+        [1,13],
+        [-4,17],
+        [-8,12],
+        [-17,15]
+       ])g.lineTo(x,y)
+
+       g.closePath()
+       g.clip()
+      }
+
+      /* 泛黃紙張與粉紅底色 */
+
+      box(-17,-18,34,36,'#ffe6be')
+      box(-16,-17,32,33,'#bf3456')
+
+      /* ◯將 */
+
+      for(const [r,c] of [
+       [11,'#50cddd'],
+       [9,'#fd764d'],
+       [7,'#ffefb9']
+      ])
+       oval(-5,2,r,r,c)
+
+      /* ◯桃 */
+
+      for(const x of [4,14])
+       oval(x,4,3,6,'#e77296')
+
+      oval(9,3,6,6,'#ffd4de')
+
+      /* 眼睛 */
+
+      for(const x of [-8,-3,7,11])
+       oval(x,2,1,1.5,'#44232e')
+
+      /* 海報標題 */
+
+      box(-10,-14,20,2,'#ffdeac')
+
+      /* 原時間線遭到破壞的裂痕 */
+
+      if(!restored){
+
+       line(
+        10,-18,6,-5,
+        '#ffe2bf',1.6
+       )
+
+       line(
+        6,-5,16,1,
+        '#ffe2bf',1.6
+       )
+      }
+
+     }finally{
+      g.restore()
+     }
+    }
+   }
+
+  }finally{
+   g.restore()
+  }
+
+  return result
+ }
+
+ window.LSposter101=true
+
+})()
+ </script>
 </body></html>
