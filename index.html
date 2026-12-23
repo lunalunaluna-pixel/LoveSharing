@@ -3793,5 +3793,311 @@ draw=function(){
 };
 })();
 </script>
- 
+ <script>
+;(()=>{
+if(window.LSart100)return
+const F=floorScene,B=background,D=device,P=panel,L=label
+const colors=['#94f4e4','#ffc080','#fa8d65','#c9b4ff','#ff94ba']
+const dark=()=>level===4&&Number.isFinite(deadline)
+
+function paint(fn){
+ g.save()
+ try{fn()}finally{g.restore()}
+}
+
+/* 五夜場景美術 */
+
+floorScene=function(z){
+ F(z)
+ paint(()=>{
+  const c=colors[level]
+
+  for(let i=0;i<19;i++)for(let j=0;j<11;j++){
+   const k=z*N+j*W+i,x=i*44,y=j*44
+
+   if(grid[k]==='#'){
+    if(level!==4){
+
+     box(x+1,y+38,42,2,c+'66')
+     box(x+2,y+41,40,3,'#05091388')
+
+     /* 第二夜 宣傳包裝 */
+
+     if(level===1&&i%3===0){
+      box(x+13,y+3,18,21,'#502535')
+      oval(x+22,y+15,5,4,'#ffd6de')
+
+      for(const d of [-2,2])
+       oval(x+22+d,y+10,1.6,4,'#ffd6de')
+     }
+    }
+    continue
+   }
+
+   /* 第一夜 冷藏燈反射 */
+
+   if(level===0&&i%6===2)
+    box(x+5,y+4,34,3,'#c7fffc17')
+
+   /* 第二夜 暖色地板 */
+
+   if(level===1&&j%3===0)
+    box(x,y+2,44,1,'#ffc98928')
+
+   /* 第三夜 倉庫警示線 */
+
+   if(level===2&&j>0&&grid[k-W]==='#')
+    for(let a=0;a<4;a++)
+     line(
+      x+a*10,y+12,
+      x+a*10+5,y+6,
+      '#e6b26480',3
+     )
+
+   /* 第四夜 百貨公司反光 */
+
+   if(level===3){
+    box(x,y,44,1,'#e6c78a38')
+
+    if((i+j)%3===0)
+     line(
+      x+5,y+36,
+      x+35,y+6,
+      '#e4ddff15',6
+     )
+   }
+  }
+
+  /* 關卡專屬照明 */
+
+  for(let x of [110,418,726]){
+   glow(x,40,162,c+'36')
+
+   if(level===4)continue
+
+   const w=[76,54,32,88][level]
+
+   box(x-w/2,1,w,3,c)
+
+   box(
+    x-w/2,4,w,108,
+    ramp(0,4,0,112,c+'24',c+'00')
+   )
+  }
+
+  /* 第五夜 聖誕節彩燈 */
+
+  if(level===4){
+   for(let i=0;i<38;i++){
+
+    const y=t=>
+     5+10*Math.abs(Math.sin(t*Math.PI/19))
+
+    line(
+     i*22,y(i),
+     i*22+22,y(i+1),
+     '#33283c',2
+    )
+
+    const ink=[
+     '#ffd99a',
+     '#ef8daa',
+     '#8bdfd4'
+    ][i%3]
+
+    glow(i*22,y(i)+3,11,ink+'66')
+    oval(i*22,y(i)+3,2,3,ink)
+   }
+  }
+ })
+}
+
+/* 動態環境光影 */
+
+background=function(z){
+ B(z)
+
+ if(dark()||mode!=='play')return
+
+ paint(()=>{
+  const t=clock||0
+
+  /* 地下倉庫緊急照明 */
+
+  if(level===2&&!power){
+
+   g.globalAlpha=.6+.15*Math.sin(t*2)
+
+   for(let x of [15,821])
+    glow(x,235,155,'#ff462f66')
+  }
+
+  /* 雪◯祭 飄雪 */
+
+  if(level===4)
+   for(let i=0;i<46;i++)
+    oval(
+     (i*137+9*Math.sin(t+i)+12)%836,
+     (i*73+t*(7+i%9))%484,
+     1,1,'#fff8ed88'
+    )
+
+  /* 敵人追逐光暈 */
+
+  if(e&&e.z===z&&e.state==='追逐')
+   glow(e.x*44,e.y*44,72,'#ff154533')
+ })
+}
+
+/* 設施細節 */
+
+device=function(v,z){
+
+ const out=D.apply(this,arguments)
+
+ if(dark())return out
+
+ paint(()=>{
+
+  /* 微波爐運轉光 */
+
+  if(v==='M'&&oven>clock){
+
+   const m=g.getTransform()
+
+   if(
+    view===z*N+
+    Math.round((m.e-132)/44)+
+    W*Math.round((m.f-64)/44)
+   )
+    glow(17,14,27,'#ff9d4177')
+  }
+
+  /* 電梯頂燈 */
+
+  if(v==='L'){
+
+   box(4,-7,36,3,'#f7dba3')
+   glow(22,-6,23,'#f7dba344')
+
+   for(let x of [5,36])
+    box(x,6,2,20,'#ffffff44')
+  }
+
+  /* 監視器掃描線 */
+
+  if(v==='V')
+   box(
+    9,5+(clock*7)%14,
+    26,1,'#a7ffe688'
+   )
+
+  /* 雪◯秀舞台照明 */
+
+  if(v==='Z')
+   for(let x of [7,37])
+    glow(x,2,24,'#ff76b456')
+ })
+
+ return out
+}
+
+/* 選關與成就介面 */
+
+panel=function(x,y,w,h){
+
+ const out=P.apply(this,arguments)
+
+ /* 成就列表裝飾 */
+
+ if(
+  x===130&&w===840&&h===56&&
+  ['title','win'].includes(mode)
+ )
+  paint(()=>box(x+2,y+8,3,40,'#dec28a'))
+
+ /* 已解鎖關卡的地圖縮圖 */
+
+ if(
+  mode==='select'&&
+  x===96&&w===908&&h===73
+ ){
+
+  const i=(y-105)/83
+
+  if(
+   Number.isInteger(i)&&
+   levels[i]&&
+   i<=cleared
+  )paint(()=>{
+
+   box(733,y+6,111,61,'#080f19')
+
+   const rows=levels[i].rows
+
+   for(let j=0;j<11;j++)
+    for(let a=0;a<19;a++){
+
+     const v=rows[j][a]
+
+     if(v==='#'||v==='X'||v==='L')
+      box(
+       741+a*5,y+10+j*5,
+       4,4,
+       v==='#'?
+       colors[i]+'aa':
+       '#fff5d2'
+      )
+    }
+  })
+ }
+
+ return out
+}
+
+/* 標題版本 */
+
+label=function(s,...args){
+
+ if(
+  mode==='title'&&
+  /^V0\.\d+\.\d+$/.test(s)
+ )
+  s='V1.0'
+
+ return L.call(this,s,...args)
+}
+
+/* 夜班交接紀錄印章 */
+
+const M=menu
+
+menu=function(){
+
+ const out=M.apply(this,arguments)
+
+ if(mode==='guide')paint(()=>{
+
+  g.translate(879,468)
+  g.rotate(-.06)
+
+  g.strokeStyle=
+   g.fillStyle='#8c312bbd'
+
+  g.lineWidth=2
+  g.strokeRect(-46,-13,92,26)
+
+  g.font='bold 16px NightSerif,serif'
+  g.textAlign='center'
+  g.textBaseline='middle'
+
+  g.fillText('夜班留存',0,1)
+ })
+
+ return out
+}
+
+window.LSart100=true
+})()
+ </script>
 </body></html>
