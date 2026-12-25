@@ -4243,5 +4243,88 @@ window.LSart100=true
  window.LSposter101=true
 
 })()
+  
+<script>
+;(()=>{
+ if(window.LSlights102||!window.LSart100)return
+ if(/\bboardLights0\b/.test(String(board)))return
+
+ const floor0=floorScene
+ const board0=board
+ const colors=['#ffd99a','#ef8daa','#8bdfd4']
+ const y=i=>5+10*Math.abs(Math.sin(i*Math.PI/19))
+
+ function bulbIndex(x){
+  const i=x/22
+  return Number.isInteger(i)&&i>=0&&i<38?i:-1
+ }
+
+ floorScene=function(z){
+  if(level!==4||z!==0)
+   return floor0.apply(this,arguments)
+
+  const l=line,o=oval,h=glow
+
+  line=function(x,a,u,b,c,w){
+   const i=bulbIndex(x)
+   if(i>=0&&a===y(i)&&u===x+22&&
+      b===y(i+1)&&c==='#33283c'&&w===2)return
+   return l.apply(this,arguments)
+  }
+
+  glow=function(x,a,r,c){
+   const i=bulbIndex(x)
+   if(i>=0&&a===y(i)+3&&r===11&&
+      c===colors[i%3]+'66')return
+   return h.apply(this,arguments)
+  }
+
+  oval=function(x,a,w,h,c){
+   const i=bulbIndex(x)
+   if(i>=0&&a===y(i)+3&&w===2&&h===3&&
+      c===colors[i%3])return
+   return o.apply(this,arguments)
+  }
+
+  try{
+   return floor0.apply(this,arguments)
+  }finally{
+   line=l
+   oval=o
+   glow=h
+  }
+ }
+
+ board=function(z){
+  const out=board0.apply(this,arguments)
+
+  if(level!==4||z!==0||Number.isFinite(deadline))
+   return out
+
+  g.save()
+  try{
+   g.beginPath()
+   g.rect(0,0,W*44,H*44)
+   g.clip()
+
+   for(let i=0;i<38;i++)
+    line(i*22,y(i),i*22+22,y(i+1),'#33283c',2)
+
+   for(let i=0;i<38;i++){
+    const c=colors[i%3]
+    glow(i*22,y(i)+3,11,c+'66')
+    oval(i*22,y(i)+3,2,3,c)
+   }
+  }finally{
+   g.restore()
+  }
+  return out
+ }
+
+ delete backdrop['4-0']
+ window.LSlights102=true
+})()
+</script>
+
  </script>
 </body></html>
